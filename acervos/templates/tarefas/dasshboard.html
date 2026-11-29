@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IFRN - Acervo de Livros</title>
+
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- NAVBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="{% static 'imgs/logoIFRN.jpg' %}" alt="Logo do IFRN">
+        <span>IFRN</span>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">👤</div>
+        <div class="profile-info">
+          ANA CRISTINA<br>
+          ADMIN
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" type="button">Dashboard</button>
+        <button class="nav-item" type="button">Biblioteca</button>
+        <button class="nav-item" type="button">Acompanhamento</button>
+        <button class="nav-item" type="button">Configurações</button>
+      </nav>
+
+      <button class="nav-item logout" type="button">Log Out</button>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main">
+
+      <!-- CAMPO DE PESQUISA -->
+      <div class="top-filter">
+        <div class="search-wrapper">
+          <div class="search-label">Alunos</div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Nome, Matrícula"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <!-- CARDS -->
+      <section class="cards">
+        <div class="card">
+          Livros Emprestados<br>
+          (ex: 32)
+        </div>
+
+        <div class="card">
+          Em Atraso / Pendentes<br>
+          (ex: 4)
+        </div>
+
+        <div class="card yellow">
+          Turmas com Lote Ativo<br>
+          (ex: 29 Logística)
+        </div>
+      </section>
+
+      <!-- TABELA / REPRESENTAÇÃO DO BANCO -->
+      <section class="table-panel">
+
+        <div class="table-header">
+          <div>Nome</div>
+          <div>Start<br>Date</div>
+          <div>End<br>Date</div>
+          <div>Situação</div>
+          <div>Matrícula</div>
+          <div>Ações</div>
+        </div>
+
+        <div id="studentsList" class="students-list"></div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script src="{% static 'tarefas/js/dasshboard.js' %}"></script>
+
+</body>
+</html>

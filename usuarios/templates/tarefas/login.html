@@ -176,31 +176,12 @@
 
       width: 35px;
       height: 35px;
-
-      background:
-        linear-gradient(
-          90deg,
-          #00ff39 0 23%,
-          transparent 23% 36%,
-          #00ff39 36% 51%,
-          transparent 51% 64%,
-          #00ff39 64% 100%
-        );
-
-      clip-path: polygon(
-        0 0,
-        100% 0,
-        100% 100%,
-        72% 100%,
-        72% 20%,
-        57% 20%,
-        57% 100%,
-        40% 100%,
-        40% 55%,
-        26% 55%,
-        26% 100%,
-        0 100%
-      );
+      display: block;
+      flex: none;
+      object-fit: contain;
+      padding: 3px;
+      border-radius: 4px;
+      background: #fff;
     }
 
 
@@ -916,7 +897,7 @@
 
         <div class="brand-logo">
 
-          <div class="brand-mark"></div>
+          <img class="brand-mark" src="{% static 'imgs/logoIFRN.jpg' %}" alt="Logo do IFRN">
 
           <span>IFRN</span>
 
@@ -984,8 +965,11 @@
       <form
         id="loginForm"
         class="login-box"
+        method="post"
         novalidate
       >
+
+        {% csrf_token %}
 
 
         <!-- CABEÇALHO -->
@@ -1017,7 +1001,7 @@
 
         <div
           id="errorAlert"
-          class="error-alert"
+          class="error-alert{% if login_error %} show{% endif %}"
           role="alert"
           aria-live="polite"
         >
@@ -1072,6 +1056,7 @@
               id="identifier"
               name="identifier"
               type="text"
+              value="{{ identifier }}"
               placeholder="Matrícula ou nome@ifrn.edu.br"
               autocomplete="username"
               required
@@ -1371,7 +1356,7 @@
       */
 
       const matricula =
-        /^\d{10,14}$/;
+        /^\d+$/;
 
 
       /*
@@ -1540,15 +1525,6 @@
     loginForm.addEventListener(
       "submit",
       event => {
-
-        /*
-          Impede o navegador de recarregar
-          a página.
-        */
-
-        event.preventDefault();
-
-
         limparErro();
 
 
@@ -1575,6 +1551,7 @@
             "invalid"
           );
 
+          event.preventDefault();
 
           showToast(
             "Informe uma matrícula ou e-mail institucional válido."
@@ -1600,6 +1577,7 @@
             "invalid"
           );
 
+          event.preventDefault();
 
           showToast(
             "Informe sua senha."
@@ -1615,9 +1593,16 @@
 
 
 
-        /* ==============================================
-           SIMULAR LOGIN
-        =============================================== */
+        if (remember.checked) {
+          localStorage.setItem(
+            "acervo_login_identifier",
+            usuario
+          );
+        } else {
+          localStorage.removeItem(
+            "acervo_login_identifier"
+          );
+        }
 
         loginButton.classList.add(
           "loading"
@@ -1626,121 +1611,6 @@
 
         loginButton.textContent =
           "Verificando...";
-
-
-
-        setTimeout(
-          () => {
-
-
-            /*
-              SENHA TEMPORÁRIA PARA TESTE:
-
-              123456
-
-              Depois vamos remover isso
-              quando conectar ao backend.
-            */
-
-            if (
-              senha !== "123456"
-            ) {
-
-              mostrarErroLogin();
-
-
-              loginButton.classList.remove(
-                "loading"
-              );
-
-
-              loginButton.textContent =
-                "Entrar no Painel";
-
-
-              password.value = "";
-
-
-              password.focus();
-
-
-              return;
-
-            }
-
-
-
-            /* ==========================================
-               LOGIN CORRETO
-            =========================================== */
-
-            if (
-              remember.checked
-            ) {
-
-              localStorage.setItem(
-                "acervo_login_identifier",
-                usuario
-              );
-
-            } else {
-
-              localStorage.removeItem(
-                "acervo_login_identifier"
-              );
-
-            }
-
-
-
-            showToast(
-              "Login realizado com sucesso!"
-            );
-
-
-            /*
-              REDIRECIONAMENTO FUTURO:
-
-              window.location.href =
-                "dashboard.html";
-            */
-
-
-            setTimeout(
-              () => {
-
-                /*
-                  Por enquanto deixei apenas
-                  um alerta no console.
-
-                  Quando seu dashboard estiver
-                  pronto, coloque:
-
-                  window.location.href =
-                  "dashboard.html";
-                */
-
-                console.log(
-                  "Login autorizado."
-                );
-
-
-                loginButton.classList.remove(
-                  "loading"
-                );
-
-
-                loginButton.textContent =
-                  "Entrar no Painel";
-
-              },
-              800
-            );
-
-
-          },
-          700
-        );
 
       }
     );
