@@ -16,9 +16,10 @@
     <!-- NAVBAR -->
     <aside class="sidebar">
       <div class="brand">
-        <img class="brand-mark" src="{% static 'imgs/logoIFRN.jpg' %}" alt="Logo do IFRN">
+        <img class="brand-mark" src="{% static 'tarefas/imgs/logoIFRN.jpg' %}" alt="Logo do IFRN">
         <span>IFRN</span>
       </div>
+
 
       <div class="profile">
         <div class="avatar">👤</div>
@@ -89,6 +90,36 @@
       </section>
 
     </main>
+  </div>
+
+  <div id="studentModalOverlay" class="modal-overlay" aria-hidden="true">
+    <section class="student-modal" role="dialog" aria-modal="true">
+      <button id="closeModal" class="modal-close" type="button" aria-label="Fechar">×</button>
+      <div class="modal-title">Nome</div>
+      <div class="modal-field modal-name"><div id="modalFullName" class="modal-value">--</div></div>
+      <div class="modal-field"><label>Email-Escolar</label><div id="modalEmail" class="modal-value">--</div></div>
+      <div class="modal-grid-3">
+        <div class="modal-field"><label>Turma</label><div id="modalTurma" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Turno</label><div id="modalTurno" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Matrícula</label><div id="modalMatricula" class="modal-value">--</div></div>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field"><label>Título do Livro</label><div id="modalLivro" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Código do Exemplar</label><div id="modalCodigoLivro" class="modal-value">--</div></div>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field"><label>Previsão de Devolução</label><div id="modalDevolucao" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Data de Retirada</label><div id="modalRetirada" class="modal-value">--</div></div>
+      </div>
+      <div class="status-line">
+        <div class="status-display">Tag de Status<br><strong id="modalStatus">No Prazo</strong></div>
+        <button id="suapButton" class="modal-action-btn btn-suap" type="button">Consultar no SUAP</button>
+      </div>
+      <div class="modal-actions">
+        <button id="standardReminder" class="modal-action-btn btn-reminder" type="button">Enviar Lembrete Padrão</button>
+        <button id="customEmail" class="modal-action-btn btn-email" type="button">Escrever E-mail<br>Customizado</button>
+      </div>
+    </section>
   </div>
 
   <script src="{% static 'tarefas/js/dasshboard.js' %}"></script>

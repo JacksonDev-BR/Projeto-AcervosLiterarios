@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IFRN - Acervo de Livros</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f3f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+    }
+
+    .app {
+      width: min(96vw, 1080px);
+      min-height: 640px;
+      display: flex;
+      background: #cfe4f2;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    /* =========================
+       NAVBAR LATERAL
+    ========================== */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      min-height: 640px;
+      padding: 18px 12px;
+      color: #fff;
+      background: linear-gradient(
+        to bottom,
+        #5966d8 0%,
+        #5966d8 36%,
+        #16b86c 100%
+      );
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 42px;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      position: relative;
+      background:
+        linear-gradient(90deg, #00ff39 0 25%, transparent 25% 38%, #00ff39 38% 52%, transparent 52% 64%, #00ff39 64% 100%);
+      clip-path: polygon(
+        0 0, 100% 0, 100% 100%, 72% 100%, 72% 20%,
+        57% 20%, 57% 100%, 40% 100%, 40% 55%, 26% 55%,
+        26% 100%, 0 100%
+      );
+    }
+
+    .brand span {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 34px;
+      padding-left: 5px;
+    }
+
+    .avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff684d;
+      font-size: 25px;
+      border: 2px solid rgba(255,255,255,.55);
+    }
+
+    .profile-info {
+      font-size: 9px;
+      line-height: 1.25;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item {
+      border: 0;
+      width: 100%;
+      height: 35px;
+      border-radius: 18px;
+      background: transparent;
+      color: #101010;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .nav-item.active {
+      background: #f4d900;
+    }
+
+    .nav-item:hover:not(.active) {
+      background: rgba(255,255,255,.18);
+    }
+
+    .logout {
+      margin-top: auto;
+    }
+
+    /* =========================
+       CONTEÚDO
+    ========================== */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 24px 22px;
+    }
+
+    .top-filter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 18px;
+      height: 34px;
+      overflow: hidden;
+      width: 330px;
+    }
+
+    .search-label {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #0874c7;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 18px 0 0 18px;
+    }
+
+    #searchInput {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: none;
+      padding: 0 13px;
+      font-size: 12px;
+      color: #333;
+    }
+
+    #searchInput::placeholder {
+      color: #aaa;
+    }
+
+    /* =========================
+       CARDS
+    ========================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      min-height: 52px;
+      border-radius: 24px;
+      background: #0874c7;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+    }
+
+    .card.yellow {
+      background: #f2dc00;
+    }
+
+    /* =========================
+       ÁREA DA TABELA
+    ========================== */
+    .table-panel {
+      background: #fff;
+      border-radius: 19px;
+      overflow: hidden;
+    }
+
+    .table-header,
+    .student-row {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr .85fr 1.35fr .85fr;
+      align-items: center;
+    }
+
+    .table-header {
+      min-height: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .table-header div:first-child,
+    .student-row div:first-child {
+      text-align: left;
+    }
+
+    .students-list {
+      height: 330px;
+      overflow-y: auto;
+      padding: 0 12px 8px;
+      scroll-behavior: smooth;
+    }
+
+    .students-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .students-list::-webkit-scrollbar-track {
+      background: #edf0f2;
+      border-radius: 8px;
+    }
+
+    .students-list::-webkit-scrollbar-thumb {
+      background: #a9b1b7;
+      border-radius: 8px;
+    }
+
+    .student-row {
+      min-height: 43px;
+      font-size: 11px;
+      border-radius: 7px;
+      padding: 0 8px;
+    }
+
+    .student-row:nth-child(odd) {
+      background: #f3f3f3;
+    }
+
+    .student-row:nth-child(even) {
+      background: #fff;
+    }
+
+    .student-row > div {
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 7px;
+      font-size: 10px;
+      color: #000;
+    }
+
+    .status.normal {
+      background: #00d928;
+    }
+
+    .status.pendente {
+      background: #ff3b45;
+      color: #fff;
+    }
+
+    .inspection-btn {
+      border: 0;
+      background: #0874c7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .inspection-btn:hover {
+      background: #055c9c;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 35px 10px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    /* =========================
+       RESPONSIVIDADE
+    ========================== */
+    @media (max-width: 850px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .app {
+        width: 100vw;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 180px;
+        min-width: 180px;
+      }
+
+      .main {
+        padding: 15px;
+      }
+
+      .cards {
+        gap: 10px;
+      }
+
+      .table-header,
+      .student-row {
+        grid-template-columns: 100px 90px 90px 85px 120px 80px;
+        min-width: 565px;
+      }
+
+      .table-panel {
+        overflow-x: auto;
+      }
+
+      .students-list {
+        min-width: 565px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 12px;
+      }
+
+      .brand {
+        margin-bottom: 12px;
+      }
+
+      .profile {
+        margin-bottom: 12px;
+      }
+
+      .nav-menu {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .logout {
+        margin-top: 10px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================= MODAL ========================= */
+    .modal-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.28);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+    .modal-overlay.show{display:flex;animation:overlayIn .22s ease}
+    @keyframes overlayIn{from{opacity:0}to{opacity:1}}
+    .student-modal{position:relative;width:min(560px,96vw);max-height:94vh;overflow-y:auto;background:#cfe4f2;border:1px solid #0064a9;border-radius:20px;padding:13px 15px 16px;box-shadow:0 18px 45px rgba(0,0,0,.36);animation:modalIn .28s cubic-bezier(.2,.8,.2,1)}
+    @keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .modal-close{position:absolute;top:8px;right:9px;width:30px;height:30px;border:0;border-radius:50%;background:#ff3b45;color:#fff;font-size:21px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.24);transition:.18s}
+    .modal-close:hover{background:#d9232d;transform:rotate(90deg) scale(1.08)}
+    .modal-title{text-align:center;font-size:22px;font-weight:700;margin-bottom:2px}
+    .modal-field{margin-bottom:6px}.modal-field label{display:block;text-align:center;font-size:13px;font-weight:700;margin-bottom:3px}
+    .modal-value{min-height:30px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:17px;padding:4px 10px;text-align:center;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+    .modal-name .modal-value{font-size:18px}.modal-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.modal-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.modal-grid-3 .modal-value,.modal-grid-2 .modal-value{font-size:11px}
+    .status-line{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}.status-display{text-align:center;font-size:11px;font-weight:700}.status-display strong{display:inline-block;background:#00d928;color:#fff;padding:4px 9px;border-radius:15px;font-size:11px}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.modal-action-btn{min-height:50px;border:0;border-radius:8px;padding:7px 10px;font-size:11px;line-height:1.15;font-weight:700;cursor:pointer;box-shadow:0 4px 9px rgba(0,0,0,.25);transition:.18s ease}.modal-action-btn:hover{transform:translateY(-2px);box-shadow:0 7px 13px rgba(0,0,0,.3)}.btn-reminder{background:#f2dc00;color:#111}.btn-email{background:#0874c7;color:#fff}.btn-suap{background:#00c92b;color:#fff}
+    .inspection-btn.selected{background:#f2dc00;color:#111;text-decoration:none;transform:scale(1.06);box-shadow:0 3px 9px rgba(0,0,0,.22)}.inspection-btn.clicked{animation:inspectionClick .42s ease}@keyframes inspectionClick{0%{transform:scale(1);background:#0874c7}45%{transform:scale(1.16);background:#ffe900}100%{transform:scale(1.06);background:#f2dc00}}
+    @media(max-width:620px){.modal-grid-3,.modal-grid-2,.status-line,.modal-actions{grid-template-columns:1fr}}
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- NAVBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <span>IFRN</span>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">👤</div>
+        <div class="profile-info">
+          ANA CRISTINA<br>
+          ADMIN
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" type="button">Dashboard</button>
+        <button class="nav-item" type="button">Biblioteca</button>
+        <button class="nav-item" type="button">Acompanhamento</button>
+        <button class="nav-item" type="button">Configurações</button>
+      </nav>
+
+      <button class="nav-item logout" type="button">Log Out</button>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main">
+
+      <!-- CAMPO DE PESQUISA -->
+      <div class="top-filter">
+        <div class="search-wrapper">
+          <div class="search-label">Alunos</div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Nome, Matrícula"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <!-- CARDS -->
+      <section class="cards">
+        <div class="card">
+          Livros Emprestados<br>
+          (ex: 32)
+        </div>
+
+        <div class="card">
+          Em Atraso / Pendentes<br>
+          (ex: 4)
+        </div>
+
+        <div class="card yellow">
+          Turmas com Lote Ativo<br>
+          (ex: 29 Logística)
+        </div>
+      </section>
+
+      <!-- TABELA / REPRESENTAÇÃO DO BANCO -->
+      <section class="table-panel">
+
+        <div class="table-header">
+          <div>Nome</div>
+          <div>Start<br>Date</div>
+          <div>End<br>Date</div>
+          <div>Situação</div>
+          <div>Matrícula</div>
+          <div>Ações</div>
+        </div>
+
+        <div id="studentsList" class="students-list"></div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <div id="studentModalOverlay" class="modal-overlay" aria-hidden="true">
+    <section class="student-modal" role="dialog" aria-modal="true">
+      <button id="closeModal" class="modal-close" type="button" aria-label="Fechar">×</button>
+      <div class="modal-title">Nome</div>
+      <div class="modal-field modal-name"><div id="modalFullName" class="modal-value">--</div></div>
+      <div class="modal-field"><label>Email-Escolar</label><div id="modalEmail" class="modal-value">--</div></div>
+      <div class="modal-grid-3">
+        <div class="modal-field"><label>Turma</label><div id="modalTurma" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Turno</label><div id="modalTurno" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Matrícula</label><div id="modalMatricula" class="modal-value">--</div></div>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field"><label>Título do Livro</label><div id="modalLivro" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Código do Exemplar</label><div id="modalCodigoLivro" class="modal-value">--</div></div>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field"><label>Previsão de Devolução</label><div id="modalDevolucao" class="modal-value">--</div></div>
+        <div class="modal-field"><label>Data de Retirada</label><div id="modalRetirada" class="modal-value">--</div></div>
+      </div>
+      <div class="status-line">
+        <div class="status-display">Tag de Status<br><strong id="modalStatus">No Prazo</strong></div>
+        <button id="suapButton" class="modal-action-btn btn-suap" type="button">Consultar no SUAP</button>
+      </div>
+      <div class="modal-actions">
+        <button id="standardReminder" class="modal-action-btn btn-reminder" type="button">Enviar Lembrete Padrão</button>
+        <button id="customEmail" class="modal-action-btn btn-email" type="button">Escrever E-mail<br>Customizado</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /*
+      SIMULAÇÃO DO BANCO DE DADOS
+
+      Em uma aplicação real, estes dados poderiam vir de uma API,
+      por exemplo:
+
+      fetch("/api/alunos")
+        .then(response => response.json())
+        .then(data => renderStudents(data));
+    */
+
+    const alunos = [
+      {nome:"Carlos", sobrenome:"Eduardo", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345112011", email:"emailexemple@escolar.ifrn.edu.br", turma:"informatica 2022", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Selene", sobrenome:"Mendes", startDate:"01/09/2026", endDate:"22/09/2026", situacao:"Pendente", matricula:"2021345112021", email:"emailexemple@escolar.ifrn.edu.br", turma:"informatica 2022", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Matheus", sobrenome:"Nascimento", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345112101", email:"emailexemple@escolar.ifrn.edu.br", turma:"logistica 2022", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Ana Maria", sobrenome:"Maria", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345112041", email:"emailexemple@escolar.ifrn.edu.br", turma:"informatica 2024", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Gerferson", sobrenome:"Evertom", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345212301", email:"emailexemple@escolar.ifrn.edu.br", turma:"edificações 2025", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Clara", sobrenome:"Eduardo", startDate:"22/09/2026", endDate:"22/09/2026", situacao:"Pendente", matricula:"2021345112021", email:"emailexemple@escolar.ifrn.edu.br", turma:"edificações 2024", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Luiz", sobrenome:"Felipe", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345112501", email:"emailexemple@escolar.ifrn.edu.br", turma:"informatica 2024", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"},
+      {nome:"Romário", sobrenome:"Lopes", startDate:"22/09/2026", endDate:"22/10/2026", situacao:"Normal", matricula:"2021345112012", email:"emailexemple@escolar.ifrn.edu.br", turma:"logistica 2022", turno:"matutino", livro:"Livro Exemple", codigo_livro:"dsds$#%bhv$%¨@¨hGgdd"}
+    ];
+
+    const studentsList = document.getElementById("studentsList");
+    const searchInput = document.getElementById("searchInput");
+
+    /*
+      Renderiza os alunos na tela.
+    */
+    function renderStudents(lista) {
+      studentsList.innerHTML = "";
+
+      if (lista.length === 0) {
+        studentsList.innerHTML = `
+          <div class="empty-state">
+            Nenhum aluno encontrado.
+          </div>
+        `;
+        return;
+      }
+
+      lista.forEach(aluno => {
+        const row = document.createElement("div");
+        row.classList.add("student-row");
+
+        const statusClass =
+          aluno.situacao.toLowerCase() === "pendente"
+            ? "pendente"
+            : "normal";
+
+        row.innerHTML = `
+          <div>${aluno.nome}</div>
+          <div>${aluno.startDate}</div>
+          <div>${aluno.endDate}</div>
+          <div>
+            <span class="status ${statusClass}">
+              ${aluno.situacao}
+            </span>
+          </div>
+          <div>${aluno.matricula}</div>
+          <div>
+            <button
+              class="inspection-btn"
+              type="button"
+              data-index="${alunos.indexOf(aluno)}"
+            >
+              Inspeção
+            </button>
+          </div>
+        `;
+
+        studentsList.appendChild(row);
+      });
+
+      /*
+        Os botões são criados dinamicamente junto com as linhas.
+        Por enquanto não existe ação para eles.
+      */
+      document.querySelectorAll(".inspection-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          const aluno = alunos[Number(button.dataset.index)];
+          document.querySelectorAll(".inspection-btn").forEach(b => b.classList.remove("selected", "clicked"));
+          void button.offsetWidth;
+          button.classList.add("clicked", "selected");
+          abrirModal(aluno, button);
+        });
+      });
+    }
+
+    /* ========================= MODAL ========================= */
+    const modalOverlay = document.getElementById("studentModalOverlay");
+    const closeModalButton = document.getElementById("closeModal");
+    let selectedInspectionButton = null;
+
+    function abrirModal(aluno, button) {
+      selectedInspectionButton = button;
+      document.getElementById("modalFullName").textContent = `${aluno.nome} ${aluno.sobrenome}`;
+      document.getElementById("modalEmail").textContent = aluno.email;
+      document.getElementById("modalTurma").textContent = aluno.turma;
+      document.getElementById("modalTurno").textContent = aluno.turno;
+      document.getElementById("modalMatricula").textContent = aluno.matricula;
+      document.getElementById("modalLivro").textContent = aluno.livro;
+      document.getElementById("modalCodigoLivro").textContent = aluno.codigo_livro;
+      document.getElementById("modalDevolucao").textContent = aluno.endDate;
+      document.getElementById("modalRetirada").textContent = aluno.startDate;
+
+      const status = document.getElementById("modalStatus");
+      const pendente = aluno.situacao.toLowerCase() === "pendente";
+      status.textContent = pendente ? "Pendente" : "No Prazo";
+      status.style.background = pendente ? "#ff3b45" : "#00d928";
+
+      modalOverlay.classList.add("show");
+      modalOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      closeModalButton.focus();
+    }
+
+    function fecharModal() {
+      modalOverlay.classList.remove("show");
+      modalOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (selectedInspectionButton) {
+        selectedInspectionButton.classList.remove("selected", "clicked");
+        selectedInspectionButton = null;
+      }
+    }
+
+    closeModalButton.addEventListener("click", fecharModal);
+
+    modalOverlay.addEventListener("click", event => {
+      if (event.target === modalOverlay) fecharModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modalOverlay.classList.contains("show")) fecharModal();
+    });
+
+    document.getElementById("suapButton").addEventListener("click", () => {
+      window.open("https://suap.ifrn.edu.br/", "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("standardReminder").addEventListener("click", () => {
+      window.open("about:blank", "_blank");
+    });
+
+    document.getElementById("customEmail").addEventListener("click", () => {
+      window.open("about:blank", "_blank");
+    });
+
+    /*
+      FILTRO POR NOME OU MATRÍCULA
+
+      A tabela é atualizada enquanto o professor digita.
+    */
+    searchInput.addEventListener("input", () => {
+      const termo = searchInput.value
+        .trim()
+        .toLowerCase();
+
+      const alunosFiltrados = alunos.filter(aluno =>
+        aluno.nome.toLowerCase().includes(termo) ||
+        aluno.matricula.toLowerCase().includes(termo)
+      );
+
+      renderStudents(alunosFiltrados);
+    });
+
+    /*
+      NAVBAR
+
+      Apenas troca visualmente o item ativo.
+      A navegação real poderá ser implementada depois.
+    */
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(nav => {
+          nav.classList.remove("active");
+        });
+
+        item.classList.add("active");
+      });
+    });
+
+    // Primeira renderização
+    renderStudents(alunos);
+  </script>
+
+</body>
+</html>

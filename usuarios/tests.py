@@ -5,19 +5,21 @@ from django.urls import reverse
 
 class LoginTests(TestCase):
 	def setUp(self):
-		User.objects.create_user(username='123', password='1234')
+		user, _ = User.objects.get_or_create(username='1234')
+		user.set_password('123')
+		user.save()
 
 	def test_valid_credentials_redirect_to_dashboard(self):
 		response = self.client.post(reverse('login'), {
-			'identifier': '123',
-			'password': '1234',
+			'identifier': '1234',
+			'password': '123',
 		})
 
 		self.assertRedirects(response, reverse('dasshboard'))
 
 	def test_invalid_credentials_show_error(self):
 		response = self.client.post(reverse('login'), {
-			'identifier': '123',
+			'identifier': '1234',
 			'password': 'senha-incorreta',
 		})
 
