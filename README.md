@@ -1,107 +1,206 @@
-# Projeto-AcervosLiterarios
-Plataforma de Gestão de Livros Pessoais Aplicação web desenvolvida para modernizar, agilizar e organizar o fluxo de empréstimos de acervos literários particulares de docentes no ambiente escolar. 
+# Sistema de Gestão de Acervos PNLD
 
+Aplicação web em Django para administrar livros, exemplares identificados por QR Code, estudantes, solicitações e empréstimos do acervo PNLD.
 
-```markdown
-##  Como Executar o Projeto Localmente
+Este guia prepara uma instalação local nova em Windows, macOS ou Linux. O projeto usa SQLite em desenvolvimento e não exige servidor de banco de dados separado.
 
-Siga o passo a passo abaixo para clonar, configurar e rodar a aplicação na sua máquina.
+## Requisitos
 
-### Pré-requisitos
-Antes de começar, certifique-se de ter instalado em sua máquina:
-* [Python 3.10+](https://www.python.org/downloads/)
-* [Git](https://git-scm.com/)
+- Python **3.13.x**. A versão usada para validar este projeto foi Python 3.13.16.
+- Git, caso vá clonar o repositório.
+- Acesso à internet durante a instalação das dependências.
 
----
+O Django e as bibliotecas do projeto estão listados em `requirements.txt`. O pacote `qrcode[pil]` fornece geração de QR Codes e suporte de imagem.
 
-### 1. Clonar o repositório
-Abra o terminal e execute o comando abaixo para baixar o projeto:
+## Obter o projeto
+
 ```bash
 git clone https://github.com/JacksonDev-BR/Projeto-AcervosLiterarios.git
 cd Projeto-AcervosLiterarios
-
 ```
 
-### 2. Criar e ativar o Ambiente Virtual (`venv`)
+Se o projeto já estiver na máquina, abra o terminal na pasta que contém `manage.py` e siga a partir da criação do ambiente virtual.
 
-É recomendável isolar as dependências do projeto utilizando um ambiente virtual:
+## Criar o ambiente virtual e instalar dependências
 
-**No Windows:**
+Use um ambiente virtual separado para cada cópia do projeto.
+
+### Windows PowerShell
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Se o comando `py -3.13` não estiver disponível, instale Python 3.13 e crie o ambiente com o caminho completo do interpretador:
+
+```powershell
+& "C:\caminho\para\Python313\python.exe" -m venv .venv
+```
+
+A ativação é opcional. Se preferir ativar o ambiente no PowerShell, execute `.\.venv\Scripts\Activate.ps1`. Sem ativá-lo, use `.\.venv\Scripts\python.exe` no início de cada comando Windows.
+
+### macOS ou Linux
 
 ```bash
-python -m venv venv
-venv\Scripts\activate
-
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-**No Linux / macOS:**
+Para confirmar o interpretador e o Django:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-
+python --version
+python -m django --version
 ```
 
-*(Você saberá que deu certo quando aparecer `(venv)` no início da linha do seu terminal).*
+No PowerShell, se não ativar o ambiente, execute os próximos comandos com `.\.venv\Scripts\python.exe` em vez de `python`.
 
-### 3. Instalar as dependências
+## Configurar o arquivo `.env`
 
-Com o ambiente virtual ativo, instale o Django e as demais bibliotecas necessárias:
+O arquivo `.env` fica na raiz, ao lado de `manage.py`. Ele contém configurações locais e não deve ser enviado ao Git.
+
+Se já houver um `.env` nessa máquina, preserve-o e confira as variáveis necessárias em vez de substituí-lo pelo exemplo.
+
+### Windows PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### macOS ou Linux
 
 ```bash
-pip install -r requirements.txt
-
+cp .env.example .env
 ```
 
-### 4. Configurar as Variáveis de Ambiente (`.env`)
-Não obrigatório Agora!!!
+Gere uma chave exclusiva para esta instalação.
 
-Na raiz do projeto (ao lado do arquivo `manage.py`), crie um arquivo chamado `.env` e adicione a chave secreta do Django:
-Markdown
+Windows PowerShell:
 
-Gere uma chave secreta segura executando o comando abaixo no terminal (com a `venv` ativa):
+```powershell
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+macOS ou Linux, com o ambiente ativado:
+
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-
-Em seguida, crie um arquivo chamado .env na raiz do projeto (ao lado do arquivo manage.py) e cole a chave gerada:
-
-Snippet de código
-SECRET_KEY=cole-aqui-a-chave-gerada-no-terminal
-DEBUG=True
 ```
 
-### 5. Executar as Migrações do Banco de Dados
+Copie o resultado para `SECRET_KEY` no `.env`, substituindo o texto de exemplo. Não compartilhe essa chave nem reutilize a chave de outra instalação.
 
-Crie as tabelas iniciais do SQLite executando:
+O `.env.example` contém os valores para desenvolvimento local. As variáveis disponíveis são:
+
+| Variável | Uso |
+| --- | --- |
+| `SECRET_KEY` | Chave privada obrigatória do Django; gere uma diferente por ambiente. |
+| `DEBUG` | `True` para desenvolvimento local; use `False` em produção. |
+| `ALLOWED_HOSTS` | Hosts aceitos, separados por vírgula. Localmente use `localhost,127.0.0.1,[::1]`. |
+| `EMAIL_BACKEND` | Backend de e-mail. Se omitido com `DEBUG=True`, usa o console do Django. |
+| `EMAIL_HOST`, `EMAIL_PORT` | Servidor e porta SMTP. |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Credenciais SMTP. Use senha de aplicativo quando o provedor exigir. |
+| `EMAIL_USE_TLS`, `EMAIL_USE_SSL` | Segurança da conexão SMTP. Em geral, TLS na porta 587 ou SSL na 465. Não habilite ambos. |
+| `DEFAULT_FROM_EMAIL` | Endereço remetente usado nas mensagens. |
+
+Sem SMTP configurado, o sistema **não envia e-mails pela internet**: em desenvolvimento, mensagens de recuperação aparecem no terminal do servidor. Para habilitar envio real, configure as variáveis SMTP no `.env` e defina `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`.
+
+Não coloque senhas SMTP no código, no README ou no `.env.example`.
+
+## Criar as tabelas e iniciar o projeto
+
+Com o `.env` configurado, aplique as migrations:
+
+### Windows PowerShell
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+### macOS ou Linux, com o ambiente virtual ativado
 
 ```bash
 python manage.py migrate
-
+python manage.py check
+python manage.py runserver
 ```
 
-*(Opcional)* Caso queira acessar o painel administrativo (`/admin`), crie um superusuário:
+Abra **http://127.0.0.1:8000/** no navegador. Para parar o servidor, pressione `Ctrl+C` no terminal.
+
+O SQLite é criado como `db.sqlite3` na raiz. Esse arquivo é local, ignorado pelo Git e não deve ser copiado por cima do banco de outra instalação. Cada máquina terá seus próprios usuários e registros, a menos que o banco seja migrado ou restaurado separadamente.
+
+## Primeiro acesso e perfis
+
+### Professor ou administrador
+
+Crie uma conta administrativa no terminal:
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
+
+macOS ou Linux, com o ambiente virtual ativado:
 
 ```bash
 python manage.py createsuperuser
-
 ```
 
-### 6. Iniciar o Servidor
+Responda às perguntas do Django e use a aba **Professor** no login. Contas sem `is_staff=True` não entram nas áreas administrativas. Não existe cadastro público de professores.
 
-Agora basta rodar o servidor de desenvolvimento do Django:
+### Aluno
+
+Use **Cadastre-se como aluno** na tela de login ou acesse `/cadastro/aluno/`. O cadastro exige matrícula ainda não utilizada, nome, e-mail institucional, turma, turno e senha. A matrícula é armazenada como texto, preservando zeros à esquerda.
+
+O login do aluno aceita matrícula ou e-mail institucional. Após entrar, o estudante é encaminhado para `/alunos/area/`.
+
+Uma migration histórica cria um usuário de teste chamado `1234`, sem perfil `Aluno`. Esse registro não é um acesso de aluno válido e não deve ser usado em produção. Não o remova de bancos existentes sem avaliar os dados locais.
+
+## Endereços principais
+
+| Página | URL |
+| --- | --- |
+| Login | `/` |
+| Cadastro de aluno | `/cadastro/aluno/` |
+| Recuperação de senha | `/recuperar-senha/` |
+| Área do aluno | `/alunos/area/` |
+| Dashboard administrativo | `/acervos/dashboard/` |
+| Biblioteca / Acervo | `/acervos/biblioteca/` |
+| Gerenciamento de alunos | `/alunos/` |
+| Empréstimos | `/emprestimos/` |
+| Relatórios | `/emprestimos/relatorios/` |
+| Administração Django | `/admin/` |
+
+As páginas administrativas exigem uma sessão autenticada com `is_staff=True`. A área estudantil exige um perfil `Aluno` vinculado à conta Django.
+
+## Testes e verificações
 
 ```bash
-python manage.py runserver
-
+python manage.py check
+python manage.py test usuarios alunos acervos emprestimos
 ```
 
-Acesse no seu navegador: **[http://127.0.0.1:8000/](https://www.google.com/search?q=http://127.0.0.1:8000/)**
+No PowerShell, use `.\.venv\Scripts\python.exe` antes de cada comando.
 
+Os testes usam um banco temporário. Para conferir se as migrations estão aplicadas:
+
+```bash
+python manage.py showmigrations
 ```
 
----
+Ao alterar models durante o desenvolvimento, gere e revise migrations antes de aplicá-las:
 
-### 💡 Dica importante antes de subir para o GitHub:
-Certifique-se de rodar o comando `pip freeze > requirements.txt` no seu terminal (com a `venv` ativa) antes de fazer o `git push`, para garantir que todas as bibliotecas que você instalou estejam listadas lá dentro.
-
+```bash
+python manage.py makemigrations
+python manage.py migrate
 ```
+
+## Observações sobre produção
+
+`runserver` é destinado somente a desenvolvimento local. Para publicar o sistema, configure `DEBUG=False`, uma `SECRET_KEY` privada, `ALLOWED_HOSTS` com o domínio real, SMTP válido, HTTPS e um servidor WSGI/ASGI apropriado. Não publique `.env` ou `db.sqlite3`; planeje também backups e armazenamento persistente do banco.

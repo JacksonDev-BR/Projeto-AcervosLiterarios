@@ -19,6 +19,18 @@ class Aluno(models.Model):
     nome = models.CharField(max_length=150)
     matricula = models.CharField(max_length=30, unique=True)
     email_institucional = models.EmailField()
+    turma = models.CharField(max_length=50, blank=True, default='')
+    turno = models.CharField(
+        max_length=12,
+        choices=(
+            ('matutino', 'Matutino'),
+            ('vespertino', 'Vespertino'),
+            ('noturno', 'Noturno'),
+            ('integral', 'Integral'),
+        ),
+        blank=True,
+        default='',
+    )
 
     class Meta:
         verbose_name = 'aluno'

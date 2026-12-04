@@ -9,6 +9,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 import qrcode
 
 from .forms import CadastroLivroForm, LivroForm
@@ -25,8 +26,11 @@ def criar_tarefa(request):
     return render(request, 'tarefas/criar_tarefa.html')
 
 
+@never_cache
 @login_required(login_url='login')
 def dasshboard(request):
+    if not request.user.is_staff:
+        raise PermissionDenied('Somente professores e administradores podem acessar o dashboard.')
     hoje = timezone.localdate()
     limite_proximo = hoje + timedelta(days=3)
 
@@ -131,7 +135,7 @@ def professor_required(view_func):
             raise PermissionDenied('Somente a conta administrativa do professor pode gerenciar o acervo.')
         return view_func(request, *args, **kwargs)
 
-    return login_required(wrapped, login_url='login')
+    return never_cache(login_required(wrapped, login_url='login'))
 
 
 def _perfil_context(user):

@@ -1,0 +1,10 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cadastro de aluno | PNLD</title><link rel="stylesheet" href="{% static 'tarefas/css/auth.css' %}"></head>
+<body class="auth-page"><main class="auth-shell auth-shell-form"><aside class="auth-brand"><a href="{% url 'login' %}" class="auth-logo"><span class="auth-mark">IF</span><span><b>IFRN</b><small>GESTÃO DE ACERVOS</small></span></a><div class="brand-copy"><span class="brand-kicker">Sistema PNLD</span><h1>Faça parte da comunidade.</h1><p>Cadastre seu perfil para acessar como estudante.</p><span class="brand-accent"></span></div><p class="brand-footer">Instituto Federal do Rio Grande do Norte</p></aside>
+<section class="auth-content"><div class="auth-card auth-card-wide"><div class="auth-heading"><span class="auth-eyebrow">Acesso de estudante</span><h2>Cadastro de aluno</h2><p>Informe seus dados escolares para criar sua conta.</p></div>
+{% if form.non_field_errors %}<div class="auth-alert">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="auth-form register-form" novalidate>{% csrf_token %}<div class="register-grid">
+{% for field in form %}<div class="register-field {% if field.errors %}has-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+</div><p class="auth-privacy">A matrícula será usada como nome de usuário. A conta é criada como aluno e não recebe permissões administrativas.</p><button class="auth-submit" type="submit">Criar conta</button></form>
+<div class="register-callout"><span>Já tem uma conta?</span><a href="{% url 'login' %}?perfil=aluno">Voltar ao login</a></div></div><footer class="auth-footer">Sistema de Gestão de Acervos PNLD <span>·</span> IFRN</footer></section></main></body></html>

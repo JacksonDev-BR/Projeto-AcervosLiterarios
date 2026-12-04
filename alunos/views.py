@@ -1,15 +1,17 @@
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 
 from emprestimos.models import Emprestimo, SolicitacaoEmprestimo
 
-from .forms import AlunoCadastroForm, AlunoEdicaoForm
+from .forms import AlunoCadastroForm, AlunoCadastroPublicoForm, AlunoEdicaoForm
 from .models import Aluno
 
 
@@ -20,7 +22,7 @@ def professor_required(view_func):
             raise PermissionDenied('Somente a conta administrativa do professor pode gerenciar alunos.')
         return view_func(request, *args, **kwargs)
 
-    return login_required(wrapped, login_url='login')
+    return never_cache(login_required(wrapped, login_url='login'))
 
 
 def _perfil_context(user):
@@ -188,3 +190,49 @@ def aluno_detalhe(request, pk):
         'historico_emprestimos': historico,
         'emprestimos_ativos': emprestimos_ativos,
     })
+
+
+@never_cache
+def aluno_autocadastro(request):
+    if request.user.is_authenticated:
+        return redirect('dasshboard' if request.user.is_staff else 'aluno_area')
+
+    form = AlunoCadastroPublicoForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        dados = form.cleaned_data
+        User = get_user_model()
+        partes_nome = dados['nome'].split(maxsplit=1)
+        try:
+            with transaction.atomic():
+                user = User(
+                    username=dados['matricula'],
+                    email=dados['email_institucional'],
+                    first_name=partes_nome[0],
+                    last_name=partes_nome[1] if len(partes_nome) > 1 else '',
+                    is_active=True,
+                    is_staff=False,
+                    is_superuser=False,
+                )
+                user.set_password(dados['senha'])
+                user.full_clean()
+                user.save()
+
+                aluno = Aluno(
+                    user=user,
+                    nome=dados['nome'],
+                    matricula=dados['matricula'],
+                    email_institucional=dados['email_institucional'],
+                    turma=dados['turma'],
+                    turno=dados['turno'],
+                )
+                aluno.full_clean()
+                aluno.save()
+        except IntegrityError:
+            form.add_error(None, 'Não foi possível criar a conta: matrícula ou e-mail já está em uso.')
+        except ValidationError as error:
+            form.add_error(None, error.messages)
+        else:
+            messages.success(request, 'Cadastro concluído. Entre com sua matrícula e senha.')
+            return redirect('login')
+
+    return render(request, 'usuarios/cadastro_aluno.html', {'form': form})

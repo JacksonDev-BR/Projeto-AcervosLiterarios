@@ -24,6 +24,8 @@
         <div><dt>Nome completo</dt><dd>{{ aluno.nome }}</dd></div>
         <div><dt>Matrícula</dt><dd>{{ aluno.matricula }}</dd></div>
         <div><dt>E-mail institucional</dt><dd>{{ aluno.email_institucional }}</dd></div>
+        <div><dt>Turma</dt><dd>{{ aluno.turma|default:'Não informada' }}</dd></div>
+        <div><dt>Turno</dt><dd>{{ aluno.get_turno_display|default:'Não informado' }}</dd></div>
         <div><dt>Data de cadastro</dt><dd>{{ aluno.user.date_joined|date:'d/m/Y H:i' }}</dd></div>
       </dl>
     </section>

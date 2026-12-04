@@ -175,3 +175,57 @@ class AlunosViewsTests(TestCase):
         self.client.force_login(aluno)
 
         self.assertEqual(self.client.get(reverse('alunos_lista')).status_code, 403)
+
+    def dados_autocadastro(self, **overrides):
+        dados = {
+            'nome': 'Estudante Novo PNLD',
+            'matricula': '000000009876',
+            'email_institucional': ' NOVO@ESCOLAR.IFRN.EDU.BR ',
+            'turma': 'INFO 2B',
+            'turno': 'vespertino',
+            'senha': 'Cadastro!Seguro2026',
+            'confirmar_senha': 'Cadastro!Seguro2026',
+        }
+        dados.update(overrides)
+        return dados
+
+    def test_autocadastro_cria_user_e_aluno_atomicos_com_matricula_com_zeros(self):
+        self.client.logout()
+        response = self.client.post(reverse('aluno_autocadastro'), self.dados_autocadastro())
+
+        self.assertRedirects(response, reverse('login'))
+        aluno = Aluno.objects.get(matricula='000000009876')
+        self.assertEqual(aluno.user.username, '000000009876')
+        self.assertEqual(aluno.user.email, 'novo@escolar.ifrn.edu.br')
+        self.assertEqual(aluno.email_institucional, 'novo@escolar.ifrn.edu.br')
+        self.assertEqual(aluno.turma, 'INFO 2B')
+        self.assertEqual(aluno.turno, 'vespertino')
+        self.assertFalse(aluno.user.is_staff)
+        self.assertFalse(aluno.user.is_superuser)
+        self.assertTrue(aluno.user.check_password('Cadastro!Seguro2026'))
+
+    def test_autocadastro_rejeita_matricula_email_duplicado_e_senha_divergente(self):
+        self.client.logout()
+        User = get_user_model()
+        existente = User.objects.create_user(
+            username='000000009876', password='SenhaExistente!2026',
+            email='diferente@escolar.ifrn.edu.br',
+        )
+        hash_antes = existente.password
+        response = self.client.post(reverse('aluno_autocadastro'), self.dados_autocadastro())
+        self.assertEqual(response.status_code, 200)
+        existente.refresh_from_db()
+        self.assertEqual(existente.password, hash_antes)
+        self.assertEqual(Aluno.objects.count(), 0)
+
+        response = self.client.post(reverse('aluno_autocadastro'), self.dados_autocadastro(
+            matricula='000000009877', confirmar_senha='outra-senha',
+        ))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Aluno.objects.count(), 0)
+
+    def test_autocadastro_vazio_mostra_validacao_sem_criar_conta(self):
+        self.client.logout()
+        response = self.client.post(reverse('aluno_autocadastro'), {})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Aluno.objects.count(), 0)
