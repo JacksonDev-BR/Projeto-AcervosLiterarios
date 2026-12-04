@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Codes · {{ livro.titulo }}</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <script src="{% static 'tarefas/js/acervo.js' %}" defer></script>
+</head>
+<body>
+<div class="layout print-layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='biblioteca' %}
+  <main>
+    <header class="topbar no-print">
+      <div><div class="eyebrow">Biblioteca / Acervo</div><h1>QR Codes dos exemplares</h1><div class="subtitle">{{ livro.titulo }} · {{ exemplares|length }} unidade{{ exemplares|length|pluralize }}</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'livro_detalhe' livro.pk %}">Voltar aos detalhes</a><button class="primary" type="button" data-print>Imprimir</button></div>
+    </header>
+    <section class="print-heading"><h1>{{ livro.titulo }}</h1><p>{{ livro.autor }}</p></section>
+    <section class="print-qr-grid">
+      {% for exemplar in exemplares %}
+        <article class="print-qr-card"><img src="{% url 'exemplar_qr' exemplar.qr_id %}" alt="QR Code {{ exemplar.qr_id }}"><div><b>Unidade {{ forloop.counter }}</b><code>{{ exemplar.qr_id }}</code><small>{{ exemplar.get_situacao_display }}</small></div></article>
+      {% empty %}<p>Este livro não possui exemplares para imprimir.</p>{% endfor %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

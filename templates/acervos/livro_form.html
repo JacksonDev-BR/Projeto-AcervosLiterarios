@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titulo_pagina }} | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='biblioteca' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Biblioteca / Acervo</div><h1>{{ titulo_pagina }}</h1><div class="subtitle">Preencha os dados do modelo Livro do catálogo PNLD.</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'biblioteca' %}">Voltar ao acervo</a></div>
+    </header>
+
+    <section class="panel form-panel">
+      <div class="panel-head"><div><h2>Dados cadastrais</h2><p>Os campos marcados como obrigatórios precisam ser preenchidos.</p></div></div>
+      <form method="post" class="book-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+        {% for field in form %}
+          <div class="form-field {% if field.name == 'sinopse' %}form-field-wide{% endif %} {% if field.errors %}has-error{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}<label class="checkbox-label">{{ field }}<span>{{ field.label }}</span></label>{% else %}{{ field.label_tag }}{{ field }}{% endif %}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        </div>
+        <div class="form-actions"><a class="secondary" href="{% if livro %}{% url 'livro_detalhe' livro.pk %}{% else %}{% url 'biblioteca' %}{% endif %}">Cancelar</a><button class="primary" type="submit">{{ texto_botao }}</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

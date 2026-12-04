@@ -1,0 +1,16 @@
+.student-filters { align-items: center; }
+.student-filters .search { flex: 1 1 255px; }
+.student-filters select { min-width: 160px; }
+.student-filters .clear-filters { white-space: nowrap; }
+.count-loans { display: inline-grid; min-width: 28px; min-height: 28px; place-items: center; border-radius: 9px; background: #e8f2fa; color: var(--blue); font-weight: 800; }
+.student-profile-panel, .loan-history-panel { margin-bottom: 17px; }
+.student-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 19px 18px; }
+.student-data div { min-width: 0; border-top: 1px solid #edf1f3; padding: 12px 8px 12px 0; }
+.student-data dt { color: var(--muted); font-size: 10px; margin-bottom: 3px; }
+.student-data dd { color: #263e4d; font-size: 13px; font-weight: 650; margin: 0; overflow-wrap: anywhere; }
+.student-form { padding: 0 19px 20px; }
+.student-form .form-note { color: var(--muted); font-size: 11px; margin: 18px 0 0; }
+.student-form .password-field { grid-column: span 1; }
+.student-empty { padding: 0 19px 18px; }
+.loan-history-panel table code { color: #536571; font-size: 10px; }
+@media (max-width: 700px) { .student-filters .search { flex-basis: 100%; } .student-filters select { flex: 1; min-width: 0; } .student-data { grid-template-columns: 1fr; } .student-form { padding: 0 14px 16px; } }

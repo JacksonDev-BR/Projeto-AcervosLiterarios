@@ -1,0 +1,26 @@
+{% load static %}
+<aside class="sidebar">
+  <a class="brand" href="{% url 'dasshboard' %}" aria-label="PNLD, página inicial">
+    <span class="brand-mark">IF</span>
+    <span><strong>IFRN</strong><small>GESTÃO DE ACERVOS</small></span>
+  </a>
+
+  <div class="profile">
+    <div class="avatar" aria-hidden="true">{{ profile_initials|default:'U' }}</div>
+    <div><b>{{ display_name }}</b><small>{{ profile_role }}</small></div>
+  </div>
+
+  <div class="nav-label">Menu principal</div>
+  <nav class="nav" aria-label="Menu principal">
+    <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dasshboard' %}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span> Dashboard</a>
+    <a class="{% if active_page == 'biblioteca' %}active{% endif %}" href="{% url 'biblioteca' %}" {% if active_page == 'biblioteca' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Biblioteca</a>
+    <a class="{% if active_page == 'alunos' %}active{% endif %}" href="{% url 'alunos_lista' %}" {% if active_page == 'alunos' %}aria-current="page"{% endif %}><span aria-hidden="true">♙</span> Alunos</a>
+    <a href="{% url 'admin:emprestimos_emprestimo_changelist' %}"><span aria-hidden="true">⇄</span> Empréstimos</a>
+    <a href="{% url 'admin:index' %}"><span aria-hidden="true">⚙</span> Administração</a>
+  </nav>
+
+  <form class="side-bottom" method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit"><span aria-hidden="true">↪</span> Sair do sistema</button>
+  </form>
+</aside>

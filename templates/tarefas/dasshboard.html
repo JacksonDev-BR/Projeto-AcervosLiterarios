@@ -4,125 +4,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IFRN - Acervo de Livros</title>
-
+  <title>PNLD | Gestão de Acervos</title>
   <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
 </head>
-
 <body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='dashboard' %}
 
-  <div class="app">
-
-    <!-- NAVBAR -->
-    <aside class="sidebar">
-      <div class="brand">
-        <img class="brand-mark" src="{% static 'tarefas/imgs/logoIFRN.jpg' %}" alt="Logo do IFRN">
-        <span>IFRN</span>
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Sistema PNLD · IFRN</div>
+        <h1>Visão geral do acervo</h1>
+        <div class="subtitle">Acompanhe empréstimos, estudantes e movimentações da biblioteca.</div>
       </div>
-
-
-      <div class="profile">
-        <div class="avatar">👤</div>
-        <div class="profile-info">
-          ANA CRISTINA<br>
-          ADMIN
-        </div>
+      <div class="top-actions">
+        <div class="date-chip">{{ hoje|date }}</div>
+        <a class="primary" href="{% url 'admin:emprestimos_emprestimo_changelist' %}">Gerenciar empréstimos</a>
       </div>
+    </header>
 
-      <nav class="nav-menu">
-        <button class="nav-item active" type="button">Dashboard</button>
-        <button class="nav-item" type="button">Biblioteca</button>
-        <button class="nav-item" type="button">Acompanhamento</button>
-        <button class="nav-item" type="button">Configurações</button>
-      </nav>
-
-      <button class="nav-item logout" type="button">Log Out</button>
-    </aside>
-
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main class="main">
-
-      <!-- CAMPO DE PESQUISA -->
-      <div class="top-filter">
-        <div class="search-wrapper">
-          <div class="search-label">Alunos</div>
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Nome, Matrícula"
-            autocomplete="off"
-          >
-        </div>
-      </div>
-
-      <!-- CARDS -->
-      <section class="cards">
-        <div class="card">
-          Livros Emprestados<br>
-          (ex: 32)
-        </div>
-
-        <div class="card">
-          Em Atraso / Pendentes<br>
-          (ex: 4)
-        </div>
-
-        <div class="card yellow">
-          Turmas com Lote Ativo<br>
-          (ex: 29 Logística)
-        </div>
-      </section>
-
-      <!-- TABELA / REPRESENTAÇÃO DO BANCO -->
-      <section class="table-panel">
-
-        <div class="table-header">
-          <div>Nome</div>
-          <div>Start<br>Date</div>
-          <div>End<br>Date</div>
-          <div>Situação</div>
-          <div>Matrícula</div>
-          <div>Ações</div>
-        </div>
-
-        <div id="studentsList" class="students-list"></div>
-
-      </section>
-
-    </main>
-  </div>
-
-  <div id="studentModalOverlay" class="modal-overlay" aria-hidden="true">
-    <section class="student-modal" role="dialog" aria-modal="true">
-      <button id="closeModal" class="modal-close" type="button" aria-label="Fechar">×</button>
-      <div class="modal-title">Nome</div>
-      <div class="modal-field modal-name"><div id="modalFullName" class="modal-value">--</div></div>
-      <div class="modal-field"><label>Email-Escolar</label><div id="modalEmail" class="modal-value">--</div></div>
-      <div class="modal-grid-3">
-        <div class="modal-field"><label>Turma</label><div id="modalTurma" class="modal-value">--</div></div>
-        <div class="modal-field"><label>Turno</label><div id="modalTurno" class="modal-value">--</div></div>
-        <div class="modal-field"><label>Matrícula</label><div id="modalMatricula" class="modal-value">--</div></div>
-      </div>
-      <div class="modal-grid-2">
-        <div class="modal-field"><label>Título do Livro</label><div id="modalLivro" class="modal-value">--</div></div>
-        <div class="modal-field"><label>Código do Exemplar</label><div id="modalCodigoLivro" class="modal-value">--</div></div>
-      </div>
-      <div class="modal-grid-2">
-        <div class="modal-field"><label>Previsão de Devolução</label><div id="modalDevolucao" class="modal-value">--</div></div>
-        <div class="modal-field"><label>Data de Retirada</label><div id="modalRetirada" class="modal-value">--</div></div>
-      </div>
-      <div class="status-line">
-        <div class="status-display">Tag de Status<br><strong id="modalStatus">No Prazo</strong></div>
-        <button id="suapButton" class="modal-action-btn btn-suap" type="button">Consultar no SUAP</button>
-      </div>
-      <div class="modal-actions">
-        <button id="standardReminder" class="modal-action-btn btn-reminder" type="button">Enviar Lembrete Padrão</button>
-        <button id="customEmail" class="modal-action-btn btn-email" type="button">Escrever E-mail<br>Customizado</button>
-      </div>
+    <section class="stats" aria-label="Indicadores do acervo">
+      <article class="stat"><div class="stat-top">Empréstimos ativos <span class="stat-icon">▤</span></div><div class="number">{{ total_emprestimos_ativos }}</div><div class="foot">Retiradas ainda não confirmadas como devolvidas</div></article>
+      <article class="stat"><div class="stat-top">Devoluções próximas <span class="stat-icon">◷</span></div><div class="number">{{ total_devolucoes_proximas }}</div><div class="foot">Prazo dentro dos próximos 3 dias</div></article>
+      <article class="stat"><div class="stat-top">Em atraso <span class="stat-icon">!</span></div><div class="number">{{ total_em_atraso }}</div><div class="foot">Precisam de acompanhamento</div></article>
+      <article class="stat"><div class="stat-top">Exemplares disponíveis <span class="stat-icon">✓</span></div><div class="number">{{ total_exemplares_disponiveis }}</div><div class="foot">Unidades prontas para circulação</div></article>
     </section>
-  </div>
 
-  <script src="{% static 'tarefas/js/dasshboard.js' %}"></script>
+    <div class="content">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Acompanhamento de empréstimos</h2><p>Consulte estudantes e a situação de cada empréstimo ativo.</p></div>
+          <button class="secondary" id="exportBtn" type="button">⇩ Exportar CSV</button>
+        </div>
+        <div class="tools">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar aluno, matrícula ou livro..." autocomplete="off"></label>
+          <label class="visually-hidden" for="statusFilter">Filtrar por situação</label>
+          <select id="statusFilter"><option value="">Todas as situações</option><option value="no_prazo">No prazo</option><option value="proximo">Devolução próxima</option><option value="atrasado">Em atraso</option></select>
+          <label class="visually-hidden" for="bookFilter">Filtrar por livro</label>
+          <select id="bookFilter"><option value="">Todos os livros</option></select>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Estudante</th><th>Livro / exemplar</th><th>Retirada</th><th>Devolução prevista</th><th>Situação</th><th>Ação</th></tr></thead>
+            <tbody id="studentRows">
+            {% for linha in linhas_emprestimos %}
+              <tr data-loan-id="{{ linha.id }}" data-status="{{ linha.status.key }}" data-book="{{ linha.livro.titulo|lower }}" data-search="{{ linha.aluno.nome|lower }} {{ linha.aluno.matricula|lower }} {{ linha.aluno.email_institucional|lower }} {{ linha.livro.titulo|lower }} {{ linha.exemplar.qr_id }}">
+                <td><span class="student">{{ linha.aluno.nome }}</span><span class="sub">{{ linha.aluno.matricula }}</span></td>
+                <td><span class="student">{{ linha.livro.titulo }}</span><span class="sub">QR {{ linha.exemplar.qr_id }}</span></td>
+                <td>{{ linha.retirado_em|date:'d/m/Y H:i' }}</td>
+                <td>{{ linha.previsto_devolucao_em|date:'d/m/Y' }}</td>
+                <td><span class="pill {{ linha.status.css }}">{{ linha.status.label }}</span></td>
+                <td><button class="detail-btn" type="button" data-open-loan="{{ linha.id }}">Detalhes</button></td>
+              </tr>
+            {% empty %}
+              <tr class="empty-row"><td colspan="6">Nenhum empréstimo ativo cadastrado.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot"><span id="resultCount">{{ linhas_emprestimos|length }} empréstimos ativos</span><span>Dados do acervo</span></div>
+      </section>
 
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Movimentações recentes</h2><p>Retiradas e devoluções registradas.</p></div></div>
+          <div class="activity">
+          {% for evento in eventos_recentes %}
+            <div class="activity-item"><div class="activity-icon" aria-hidden="true">{{ evento.icone }}</div><div><b>{{ evento.titulo }}</b><small>{{ evento.detalhe }} · {{ evento.data_local|date:'d/m H:i' }}</small></div></div>
+          {% empty %}
+            <p class="empty-note">Ainda não há movimentações cadastradas.</p>
+          {% endfor %}
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><h2>Precisa de atenção</h2><p>Itens que merecem acompanhamento.</p></div></div>
+          <div class="alert">
+            {% if total_em_atraso %}
+              <b>{{ total_em_atraso }} empréstimo{{ total_em_atraso|pluralize }} em atraso</b>
+              <p>Confira os registros e entre em contato com os estudantes.</p>
+              <button class="text-btn" id="showLate" type="button">Ver empréstimos em atraso →</button>
+            {% else %}
+              <b>Nenhum empréstimo em atraso</b><p>Os registros ativos estão dentro do prazo.</p>
+            {% endif %}
+          </div>
+          <div class="quick"><a href="{% url 'alunos_lista' %}">♙ &nbsp; Consultar estudantes</a><a href="{% url 'biblioteca' %}">▤ &nbsp; Gerenciar livros do acervo</a></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle">Detalhes do empréstimo</h2><button class="close" id="close" type="button" aria-label="Fechar">×</button></div>
+    <div class="modal-body">
+      <div class="person"><div class="avatar" id="mInitial">AL</div><div><h3 id="mName"></h3><p id="mRegistration"></p></div><span class="pill" id="mStatus"></span></div>
+      <div class="grid">
+        <div class="field"><small>E-mail institucional</small><b id="mEmail"></b></div>
+        <div class="field"><small>Livro emprestado</small><b id="mBook"></b></div>
+        <div class="field"><small>Identificador do exemplar</small><b id="mCode"></b></div>
+        <div class="field"><small>Data de retirada</small><b id="mStart"></b></div>
+        <div class="field"><small>Previsão de devolução</small><b id="mEnd"></b></div>
+      </div>
+      <div class="modal-actions"><a class="primary" id="reminder" href="#">✉ Enviar lembrete</a><a class="secondary" id="email" href="#">Escrever e-mail</a><a class="secondary" href="https://suap.ifrn.edu.br/" target="_blank" rel="noopener noreferrer">Consultar no SUAP ↗</a></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{{ dados_modal|json_script:'dashboard-data' }}
+<script src="{% static 'tarefas/js/dasshboard.js' %}" defer></script>
 </body>
 </html>

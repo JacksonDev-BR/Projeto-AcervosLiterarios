@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ livro.titulo }} | Biblioteca PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='biblioteca' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Biblioteca / Acervo</div><h1>{{ livro.titulo }}</h1><div class="subtitle">Detalhes cadastrais e identificação individual das unidades físicas.</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'biblioteca' %}">Voltar ao acervo</a><a class="primary" href="{% url 'livro_editar' livro.pk %}">Editar cadastro</a></div>
+    </header>
+
+    <section class="stats detail-stats" aria-label="Resumo dos exemplares">
+      <article class="stat"><div class="stat-top">Total de exemplares</div><div class="number">{{ total_exemplares }}</div></article>
+      <article class="stat"><div class="stat-top">Disponíveis</div><div class="number">{{ total_disponiveis }}</div></article>
+      <article class="stat"><div class="stat-top">Emprestados</div><div class="number">{{ total_emprestados }}</div></article>
+      <article class="stat"><div class="stat-top">Reservados / inativos</div><div class="number">{{ total_reservados }} / {{ total_inativos }}</div></article>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-head"><div><h2>Dados cadastrais</h2><p>Informações registradas no catálogo.</p></div><span class="status-tag {% if livro.ativo %}is-active{% else %}is-inactive{% endif %}">{% if livro.ativo %}Ativo{% else %}Inativo{% endif %}</span></div>
+      <dl class="book-data">
+        <div><dt>Autor</dt><dd>{{ livro.autor }}</dd></div>
+        <div><dt>Editora</dt><dd>{{ livro.editora|default:'—' }}</dd></div>
+        <div><dt>ISBN</dt><dd>{{ livro.isbn|default:'—' }}</dd></div>
+        <div><dt>Ano de publicação</dt><dd>{{ livro.ano_publicacao|default:'—' }}</dd></div>
+        <div class="book-data-wide"><dt>Sinopse</dt><dd>{{ livro.sinopse|linebreaksbr|default:'—' }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel exemplars-panel">
+      <div class="panel-head"><div><h2>Exemplares</h2><p>QR Code individual baseado no identificador exclusivo de cada unidade.</p></div>{% if exemplares %}<a class="secondary" href="{% url 'livro_imprimir_qrcodes' livro.pk %}">Imprimir QR Codes</a>{% endif %}</div>
+      {% if exemplares %}
+      <div class="exemplar-grid">
+        {% for exemplar in exemplares %}
+          <article class="exemplar-card">
+            <img src="{% url 'exemplar_qr' exemplar.qr_id %}" width="112" height="112" alt="QR Code do exemplar {{ exemplar.qr_id }}">
+            <div class="exemplar-info"><span class="status-tag status-{{ exemplar.situacao }}">{{ exemplar.get_situacao_display }}</span><code>{{ exemplar.qr_id }}</code><small>Unidade {{ forloop.counter }}</small></div>
+          </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty-note detail-empty">Este livro ainda não possui exemplares cadastrados.</p>{% endif %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

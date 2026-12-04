@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ aluno.nome }} | Alunos PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/alunos.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='alunos' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Alunos</div><h1>{{ aluno.nome }}</h1><div class="subtitle">Perfil do estudante e histórico de empréstimos.</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'alunos_lista' %}">Voltar à lista</a><a class="primary" href="{% url 'aluno_editar' aluno.pk %}">Editar aluno</a></div>
+    </header>
+
+    <section class="panel student-profile-panel">
+      <div class="panel-head"><div><h2>Dados cadastrais</h2><p>Conta vinculada pelo User nativo do Django.</p></div><span class="status-tag {% if aluno.user.is_active %}is-active{% else %}is-inactive{% endif %}">{% if aluno.user.is_active %}Conta ativa{% else %}Conta inativa{% endif %}</span></div>
+      <dl class="student-data">
+        <div><dt>Nome completo</dt><dd>{{ aluno.nome }}</dd></div>
+        <div><dt>Matrícula</dt><dd>{{ aluno.matricula }}</dd></div>
+        <div><dt>E-mail institucional</dt><dd>{{ aluno.email_institucional }}</dd></div>
+        <div><dt>Data de cadastro</dt><dd>{{ aluno.user.date_joined|date:'d/m/Y H:i' }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel loan-history-panel">
+      <div class="panel-head"><div><h2>Empréstimos ativos</h2><p>Livros retirados e data prevista para devolução.</p></div><span class="count-loans">{{ emprestimos_ativos|length }}</span></div>
+      {% if emprestimos_ativos %}
+      <div class="table-scroll"><table><thead><tr><th>Livro</th><th>Exemplar</th><th>Retirada</th><th>Devolução prevista</th><th>Situação</th></tr></thead><tbody>
+        {% for emprestimo in emprestimos_ativos %}<tr><td><span class="student">{{ emprestimo.exemplar.livro.titulo }}</span><span class="sub">{{ emprestimo.exemplar.livro.autor }}</span></td><td><code>{{ emprestimo.exemplar.qr_id }}</code></td><td>{{ emprestimo.retirado_em|date:'d/m/Y H:i' }}</td><td>{{ emprestimo.previsto_devolucao_em|date:'d/m/Y' }}</td><td>{% if emprestimo.esta_em_atraso %}<span class="pill late">Em atraso</span>{% else %}<span class="pill ok">Ativo</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}<p class="empty-note student-empty">Este aluno não possui empréstimos ativos.</p>{% endif %}
+    </section>
+
+    <section class="panel loan-history-panel">
+      <div class="panel-head"><div><h2>Histórico de empréstimos</h2><p>Retiradas e devoluções registradas para este aluno.</p></div></div>
+      {% if historico_emprestimos %}
+      <div class="table-scroll"><table><thead><tr><th>Livro</th><th>Exemplar</th><th>Retirada</th><th>Devolução prevista</th><th>Devolvido em</th><th>Estado</th></tr></thead><tbody>
+        {% for emprestimo in historico_emprestimos %}<tr><td><span class="student">{{ emprestimo.exemplar.livro.titulo }}</span></td><td><code>{{ emprestimo.exemplar.qr_id }}</code></td><td>{{ emprestimo.retirado_em|date:'d/m/Y H:i' }}</td><td>{{ emprestimo.previsto_devolucao_em|date:'d/m/Y' }}</td><td>{% if emprestimo.devolvido_em %}{{ emprestimo.devolvido_em|date:'d/m/Y H:i' }}{% else %}—{% endif %}</td><td>{% if emprestimo.devolvido_em %}<span class="pill ok">Devolvido</span>{% elif emprestimo.esta_em_atraso %}<span class="pill late">Em atraso</span>{% else %}<span class="pill soon">Em andamento</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}<p class="empty-note student-empty">Ainda não há empréstimos registrados para este aluno.</p>{% endif %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

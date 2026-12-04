@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca / Acervo | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='biblioteca' %}
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Sistema PNLD · IFRN</div>
+        <h1>Biblioteca / Acervo</h1>
+        <div class="subtitle">Gerencie os livros cadastrados e as unidades físicas disponíveis para circulação.</div>
+      </div>
+      <div class="top-actions"><a class="primary" href="{% url 'livro_criar' %}">＋ Cadastrar livro</a></div>
+    </header>
+
+    <section class="stats" aria-label="Indicadores do acervo">
+      <article class="stat"><div class="stat-top">Livros cadastrados <span class="stat-icon">▤</span></div><div class="number">{{ total_livros }}</div><div class="foot">Títulos no catálogo</div></article>
+      <article class="stat"><div class="stat-top">Total de exemplares <span class="stat-icon">▣</span></div><div class="number">{{ total_exemplares }}</div><div class="foot">Unidades físicas cadastradas</div></article>
+      <article class="stat"><div class="stat-top">Exemplares disponíveis <span class="stat-icon">✓</span></div><div class="number">{{ total_disponiveis }}</div><div class="foot">Prontos para circulação</div></article>
+      <article class="stat"><div class="stat-top">Exemplares emprestados <span class="stat-icon">⇄</span></div><div class="number">{{ total_emprestados }}</div><div class="foot">Registrados como emprestados</div></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Livros cadastrados</h2><p>Pesquise no catálogo e abra os detalhes de cada exemplar.</p></div>
+      </div>
+      <form class="tools catalog-filters" method="get">
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ termo }}" placeholder="Buscar título, autor ou ISBN..." autocomplete="off"></label>
+        <label class="visually-hidden" for="situacao">Situação dos exemplares</label>
+        <select name="situacao" id="situacao">
+          <option value="">Todas as situações</option>
+          {% for value, label in status_exemplar %}<option value="{{ value }}" {% if situacao_selecionada == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label class="visually-hidden" for="ativo">Estado do cadastro</label>
+        <select name="ativo" id="ativo"><option value="">Ativos e inativos</option><option value="sim" {% if ativo_selecionado == 'sim' %}selected{% endif %}>Livros ativos</option><option value="nao" {% if ativo_selecionado == 'nao' %}selected{% endif %}>Livros inativos</option></select>
+        <button class="secondary" type="submit">Filtrar</button>
+        {% if termo or situacao_selecionada or ativo_selecionado %}<a class="clear-filters" href="{% url 'biblioteca' %}">Limpar filtros</a>{% endif %}
+      </form>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Título</th><th>Autor</th><th>Exemplares</th><th>Disponíveis</th><th>Ações</th></tr></thead>
+          <tbody>
+          {% for livro in livros %}
+            <tr>
+              <td><span class="student">{{ livro.titulo }}</span>{% if not livro.ativo %}<span class="sub">Cadastro inativo</span>{% endif %}</td>
+              <td>{{ livro.autor }}</td>
+              <td>{{ livro.total_exemplares }}</td>
+              <td><span class="count-available">{{ livro.exemplares_disponiveis }}</span></td>
+              <td class="actions-cell"><a class="detail-btn" href="{% url 'livro_detalhe' livro.pk %}">Detalhes</a><a class="edit-btn" href="{% url 'livro_editar' livro.pk %}">Editar</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="5">{% if termo or situacao_selecionada or ativo_selecionado %}Nenhum livro corresponde aos filtros.{% else %}Ainda não há livros cadastrados no acervo.{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span>{{ livros|length }} livro{{ livros|length|pluralize }} nesta listagem</span><span>Dados do acervo</span></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

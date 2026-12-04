@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titulo_pagina }} | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/alunos.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='alunos' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Alunos</div><h1>{{ titulo_pagina }}</h1><div class="subtitle">O perfil escolar será vinculado a uma conta de usuário Django.</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'alunos_lista' %}">Voltar à lista</a></div>
+    </header>
+
+    <section class="panel form-panel">
+      <div class="panel-head"><div><h2>Dados do estudante</h2><p>Nome, matrícula e e-mail institucional são obrigatórios.</p></div></div>
+      <form method="post" class="student-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+        {% for field in form %}
+          <div class="form-field {% if field.errors %}has-error{% endif %} {% if field.name == 'senha_inicial' or field.name == 'confirmar_senha' %}password-field{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}<label class="checkbox-label">{{ field }}<span>{{ field.label }}</span></label>{% else %}{{ field.label_tag }}{{ field }}{% endif %}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        </div>
+        {% if criando %}<p class="form-note">A matrícula será usada como nome de usuário no login. A senha será validada pelas regras de segurança do Django e armazenada em formato protegido.</p>{% else %}<p class="form-note">Desativar a conta bloqueia novos acessos e preserva os dados e o histórico do aluno.</p>{% endif %}
+        <div class="form-actions"><a class="secondary" href="{% if aluno %}{% url 'aluno_detalhe' aluno.pk %}{% else %}{% url 'alunos_lista' %}{% endif %}">Cancelar</a><button class="primary" type="submit">{{ texto_botao }}</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

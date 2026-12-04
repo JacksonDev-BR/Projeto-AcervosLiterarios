@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alunos | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/alunos.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='alunos' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Sistema PNLD · IFRN</div><h1>Alunos</h1><div class="subtitle">Gerencie os estudantes cadastrados no sistema</div></div>
+      <div class="top-actions"><a class="primary" href="{% url 'aluno_cadastrar' %}">＋ Cadastrar aluno</a></div>
+    </header>
+
+    <section class="stats" aria-label="Indicadores de alunos">
+      <article class="stat"><div class="stat-top">Total de alunos cadastrados <span class="stat-icon">♙</span></div><div class="number">{{ total_alunos }}</div><div class="foot">Perfis no sistema</div></article>
+      <article class="stat"><div class="stat-top">Alunos ativos <span class="stat-icon">✓</span></div><div class="number">{{ alunos_ativos }}</div><div class="foot">Contas habilitadas para acesso</div></article>
+      <article class="stat"><div class="stat-top">Com empréstimos ativos <span class="stat-icon">⇄</span></div><div class="number">{{ alunos_com_emprestimos_ativos }}</div><div class="foot">Alunos com unidades ainda não devolvidas</div></article>
+      <article class="stat"><div class="stat-top">Com solicitações pendentes <span class="stat-icon">◷</span></div><div class="number">{{ alunos_com_solicitacoes_pendentes }}</div><div class="foot">Aguardando análise</div></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h2>Estudantes cadastrados</h2><p>Consulte os perfis e os empréstimos em andamento.</p></div></div>
+      <form class="tools student-filters" method="get">
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ termo }}" placeholder="Buscar nome, matrícula ou e-mail..." autocomplete="off"></label>
+        <label class="visually-hidden" for="conta">Situação da conta</label>
+        <select name="conta" id="conta"><option value="">Todas as contas</option><option value="ativa" {% if conta_selecionada == 'ativa' %}selected{% endif %}>Conta ativa</option><option value="inativa" {% if conta_selecionada == 'inativa' %}selected{% endif %}>Conta inativa</option></select>
+        <label class="visually-hidden" for="emprestimo">Empréstimos ativos</label>
+        <select name="emprestimo" id="emprestimo"><option value="">Todos os empréstimos</option><option value="sim" {% if emprestimo_selecionado == 'sim' %}selected{% endif %}>Com empréstimo ativo</option><option value="nao" {% if emprestimo_selecionado == 'nao' %}selected{% endif %}>Sem empréstimo ativo</option></select>
+        <label class="visually-hidden" for="solicitacao">Solicitações pendentes</label>
+        <select name="solicitacao" id="solicitacao"><option value="">Todas as solicitações</option><option value="sim" {% if solicitacao_selecionada == 'sim' %}selected{% endif %}>Com solicitação pendente</option><option value="nao" {% if solicitacao_selecionada == 'nao' %}selected{% endif %}>Sem solicitação pendente</option></select>
+        <button class="secondary" type="submit">Filtrar</button>
+        {% if termo or conta_selecionada or emprestimo_selecionado or solicitacao_selecionada %}<a class="clear-filters" href="{% url 'alunos_lista' %}">Limpar filtros</a>{% endif %}
+      </form>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Aluno</th><th>Matrícula</th><th>E-mail institucional</th><th>Conta</th><th>Empréstimos ativos</th><th>Ações</th></tr></thead>
+          <tbody>
+          {% for aluno in alunos %}
+            <tr>
+              <td><span class="student">{{ aluno.nome }}</span></td>
+              <td>{{ aluno.matricula }}</td>
+              <td>{{ aluno.email_institucional }}</td>
+              <td><span class="status-tag {% if aluno.user.is_active %}is-active{% else %}is-inactive{% endif %}">{% if aluno.user.is_active %}Ativa{% else %}Inativa{% endif %}</span></td>
+              <td><span class="count-loans">{{ aluno.emprestimos_ativos }}</span></td>
+              <td class="actions-cell"><a class="detail-btn" href="{% url 'aluno_detalhe' aluno.pk %}">Detalhes</a><a class="edit-btn" href="{% url 'aluno_editar' aluno.pk %}">Editar</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="6">{% if termo or conta_selecionada or emprestimo_selecionado or solicitacao_selecionada %}Nenhum aluno corresponde aos filtros.{% else %}Ainda não há alunos cadastrados.{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span>{{ alunos|length }} aluno{{ alunos|length|pluralize }} nesta listagem</span><span>Dados dos perfis e empréstimos</span></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
