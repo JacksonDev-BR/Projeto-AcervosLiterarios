@@ -15,7 +15,8 @@
     <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dasshboard' %}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span> Dashboard</a>
     <a class="{% if active_page == 'biblioteca' %}active{% endif %}" href="{% url 'biblioteca' %}" {% if active_page == 'biblioteca' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Biblioteca</a>
     <a class="{% if active_page == 'alunos' %}active{% endif %}" href="{% url 'alunos_lista' %}" {% if active_page == 'alunos' %}aria-current="page"{% endif %}><span aria-hidden="true">♙</span> Alunos</a>
-    <a href="{% url 'admin:emprestimos_emprestimo_changelist' %}"><span aria-hidden="true">⇄</span> Empréstimos</a>
+    <a class="{% if active_page == 'emprestimos' %}active{% endif %}" href="{% url 'emprestimos_lista' %}" {% if active_page == 'emprestimos' %}aria-current="page"{% endif %}><span aria-hidden="true">⇄</span> Empréstimos</a>
+    <a class="{% if active_page == 'relatorios' %}active{% endif %}" href="{% url 'relatorios_lista' %}" {% if active_page == 'relatorios' %}aria-current="page"{% endif %}><span aria-hidden="true">&#9635;</span> Relat&#243;rios</a>
     <a href="{% url 'admin:index' %}"><span aria-hidden="true">⚙</span> Administração</a>
   </nav>
 

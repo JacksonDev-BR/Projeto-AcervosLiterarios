@@ -1,10 +1,15 @@
+from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
+
+from alunos.models import Aluno
+from emprestimos.models import Emprestimo, SolicitacaoEmprestimo
 
 from .models import Exemplar, Livro
 
@@ -114,6 +119,45 @@ class BibliotecaViewsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'href="{reverse("biblioteca")}"')
+
+    def test_dashboard_calcula_emprestimo_ativo_e_atrasado(self):
+        User = get_user_model()
+        user = User.objects.create_user(
+            username='20267777001',
+            password='SenhaAluno!2026',
+            email='dashboard@escolar.ifrn.edu.br',
+        )
+        aluno = Aluno.objects.create(
+            user=user,
+            nome='Aluno do Dashboard',
+            matricula='20267777001',
+            email_institucional='dashboard@escolar.ifrn.edu.br',
+        )
+        livro = Livro.objects.create(titulo='Livro em atraso', autor='Autoria')
+        exemplar = Exemplar.objects.create(livro=livro, situacao=Exemplar.Status.EMPRESTADO)
+        solicitacao = SolicitacaoEmprestimo.objects.create(
+            aluno=aluno,
+            exemplar=exemplar,
+            status=SolicitacaoEmprestimo.Status.RETIRADA,
+            decidido_em=timezone.now(),
+            decidido_por=self.professor,
+        )
+        emprestimo = Emprestimo.objects.create(
+            solicitacao=solicitacao,
+            exemplar=exemplar,
+            retirado_em=timezone.now() - timedelta(days=20),
+            retirado_por=self.professor,
+            previsto_devolucao_em=timezone.localdate() + timedelta(days=1),
+        )
+        Emprestimo.objects.filter(pk=emprestimo.pk).update(
+            previsto_devolucao_em=timezone.localdate() - timedelta(days=1),
+        )
+
+        response = self.client.get(reverse('dasshboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_emprestimos_ativos'], 1)
+        self.assertEqual(response.context['total_em_atraso'], 1)
 
     def test_conta_sem_permissao_administrativa_nao_acessa_biblioteca(self):
         User = get_user_model()

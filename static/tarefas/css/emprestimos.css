@@ -1,0 +1,35 @@
+.loan-filters { align-items: center; }
+.loan-filters .search { flex: 1 1 285px; }
+.loan-filters select { min-width: 195px; }
+.management-panel { margin-bottom: 17px; }
+.loan-section { margin-bottom: 17px; }
+.section-count { display: inline-grid; min-width: 29px; min-height: 29px; place-items: center; border-radius: 9px; background: #e8f2fa; color: var(--blue); font-size: 12px; font-weight: 800; }
+.request-pendente { background: #fff6e4; color: #a87513; }
+.request-aprovada { background: #e8f2fa; color: #216b9d; }
+.request-recusada, .request-cancelada { background: #f0f1f2; color: #6e777e; }
+.request-retirada { background: #e8f6ed; color: #18814a; }
+.messages { display: grid; gap: 8px; margin: 0 0 16px; }
+.message { margin: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 9px; background: white; color: #415663; font-size: 12px; }
+.message.success { border-color: #cce7d5; background: #e8f6ed; color: #176b40; }
+.message.error { border-color: #f2cdcf; background: #fff0f0; color: #a8323a; }
+.detail-stats .number, .detail-stat-text { color: var(--navy); font-size: 16px; font-weight: 800; margin-top: 11px; overflow-wrap: anywhere; }
+.detail-status { margin-top: 10px; }
+.qr-id { display: block; color: #536571; font-size: 10px; overflow-wrap: anywhere; margin-top: 12px; }
+.request-detail-panel, .decision-panel, .withdrawal-panel, .loan-confirmation-panel { margin-bottom: 17px; }
+.request-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 19px 18px; }
+.request-data div { min-width: 0; border-top: 1px solid #edf1f3; padding: 12px 8px 12px 0; }
+.request-data dt { color: var(--muted); font-size: 10px; margin-bottom: 3px; }
+.request-data dd { color: #263e4d; font-size: 13px; font-weight: 650; margin: 0; overflow-wrap: anywhere; }
+.request-data-wide { grid-column: 1 / -1; }
+.decision-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 19px 20px; }
+.decision-form { display: grid; align-content: start; gap: 9px; }
+.decision-form label { color: #425663; font-size: 12px; font-weight: 700; }
+.decision-form textarea, .withdrawal-form input { width: 100%; border: 1px solid var(--line); border-radius: 9px; background: white; color: #20313d; padding: 10px 12px; outline: none; }
+.decision-form textarea:focus, .withdrawal-form input:focus { border-color: var(--blue); outline: 3px solid #2879b920; }
+.decision-form button { justify-self: start; }
+.danger-button { border: 0; border-radius: 9px; background: #b63d46; color: white; padding: 11px 15px; font-weight: 750; }
+.danger-button:hover { background: #992f37; }
+.withdrawal-form { display: grid; gap: 12px; max-width: 560px; padding: 0 19px 20px; }
+.withdrawal-form .form-field label { display: block; color: #425663; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.form-note { margin: 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 700px) { .loan-filters .search { flex-basis: 100%; } .loan-filters select { flex: 1; min-width: 0; } .request-data { grid-template-columns: 1fr; } .request-data-wide { grid-column: auto; } .decision-actions { grid-template-columns: 1fr; padding: 0 14px 16px; } .withdrawal-form { padding: 0 14px 16px; } }

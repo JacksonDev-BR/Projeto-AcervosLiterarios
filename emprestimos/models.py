@@ -107,6 +107,13 @@ class Emprestimo(models.Model):
     retirado_em = models.DateTimeField()
     previsto_devolucao_em = models.DateField()
     devolvido_em = models.DateTimeField(null=True, blank=True)
+    retirado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='emprestimos_retirados',
+    )
     recebido_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -137,6 +144,9 @@ class Emprestimo(models.Model):
     def clean(self):
         super().clean()
         errors = {}
+
+        if self._state.adding and not self.retirado_por_id:
+            errors['retirado_por'] = 'Informe o usuário que confirmou a retirada física.'
 
         if self.solicitacao_id and self.exemplar_id:
             solicitacao = self.solicitacao

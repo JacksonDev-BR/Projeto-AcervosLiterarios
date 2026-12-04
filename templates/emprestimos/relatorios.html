@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/emprestimos.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/relatorios.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='relatorios' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Sistema PNLD · IFRN</div><h1>Relatórios</h1><div class="subtitle">Acompanhe a circulação dos livros e as atividades do acervo</div></div>
+      <div class="top-actions"><a class="primary" href="{% url 'relatorios_exportar' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Exportar CSV</a></div>
+    </header>
+
+    <section class="panel report-filter-panel">
+      <div class="panel-head"><div><h2>Filtros do relatório</h2><p>Combine períodos, livros, alunos e situação para atualizar os resultados.</p></div></div>
+      <form class="report-filters" method="get">
+        <div class="filter-field"><label for="id_retirada_inicio">Retirada a partir de</label>{{ form.retirada_inicio }}</div>
+        <div class="filter-field"><label for="id_retirada_fim">Retirada até</label>{{ form.retirada_fim }}</div>
+        <div class="filter-field"><label for="id_devolucao_inicio">Devolução a partir de</label>{{ form.devolucao_inicio }}</div>
+        <div class="filter-field"><label for="id_devolucao_fim">Devolução até</label>{{ form.devolucao_fim }}</div>
+        <div class="filter-field"><label for="id_livro">Livro</label>{{ form.livro }}</div>
+        <div class="filter-field"><label for="id_aluno">Aluno</label>{{ form.aluno }}</div>
+        <div class="filter-field"><label for="id_situacao">Situação</label>{{ form.situacao }}</div>
+        <div class="filter-actions"><button class="secondary" type="submit">Aplicar filtros</button><a class="clear-filters" href="{% url 'relatorios_lista' %}">Limpar filtros</a></div>
+      </form>
+      {% if form.errors %}<div class="report-errors" role="alert">{% for field in form %}{% for error in field.errors %}<p>{{ error }}</p>{% endfor %}{% endfor %}{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    </section>
+
+    <section class="stats" aria-label="Indicadores de circulação">
+      <article class="stat"><div class="stat-top">Empréstimos no recorte <span class="stat-icon">▤</span></div><div class="number">{{ total_emprestimos }}</div><div class="foot">Retiradas correspondentes aos filtros</div></article>
+      <article class="stat"><div class="stat-top">Atualmente ativos <span class="stat-icon">↔</span></div><div class="number">{{ total_ativos }}</div><div class="foot">Ainda sem devolução física</div></article>
+      <article class="stat"><div class="stat-top">Devolvidos <span class="stat-icon">✓</span></div><div class="number">{{ total_devolvidos }}</div><div class="foot">Devoluções confirmadas</div></article>
+      <article class="stat"><div class="stat-top">Em atraso <span class="stat-icon">!</span></div><div class="number">{{ total_atrasados }}</div><div class="foot">Ativos com prazo anterior a {{ hoje|date:'d/m/Y' }}</div></article>
+    </section>
+
+    <div class="report-grid">
+      <section class="panel report-panel">
+        <div class="panel-head"><div><h2>Livros mais emprestados</h2><p>Até dez títulos, ordenados pela quantidade no recorte.</p></div></div>
+        <div class="chart-list">
+          {% for item in livros_populares %}<div class="bar-item"><div class="bar-label"><span>{{ item.exemplar__livro__titulo }}</span><b>{{ item.total }}</b></div><div class="bar-track"><span style="width: {{ item.percentual }}%"></span></div></div>
+          {% empty %}<p class="report-empty">Ainda não há empréstimos para exibir neste relatório.</p>{% endfor %}
+        </div>
+      </section>
+      <section class="panel report-panel">
+        <div class="panel-head"><div><h2>Empréstimos por mês</h2><p>Contagem baseada na data de retirada.</p></div></div>
+        <div class="chart-list">
+          {% for item in emprestimos_por_mes %}<div class="bar-item"><div class="bar-label"><span>{{ item.rotulo }}</span><b>{{ item.total }}</b></div><div class="bar-track month-track"><span style="width: {{ item.percentual }}%"></span></div></div>
+          {% empty %}<p class="report-empty">Não há retiradas no período selecionado.</p>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <section class="panel report-panel">
+      <div class="panel-head"><div><h2>Alunos com mais empréstimos</h2><p>Inclui matrícula, empréstimos ativos e atrasos por aluno.</p></div></div>
+      <div class="table-scroll"><table><thead><tr><th>Aluno</th><th>Matrícula</th><th>Empréstimos no recorte</th><th>Ativos</th><th>Em atraso</th></tr></thead>
+        <tbody>{% for aluno in alunos_destaque %}<tr><td><span class="student">{{ aluno.solicitacao__aluno__nome }}</span></td><td>{{ aluno.solicitacao__aluno__matricula }}</td><td>{{ aluno.total }}</td><td>{{ aluno.ativos }}</td><td>{{ aluno.atrasados }}</td></tr>{% empty %}<tr><td class="empty-row" colspan="5">Nenhum aluno possui empréstimos correspondentes aos filtros.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section class="panel report-panel history-panel">
+      <div class="panel-head"><div><h2>Histórico de empréstimos</h2><p>Retiradas efetivadas, com situação calculada pela data atual e a devolução registrada.</p></div><span class="section-count">{{ total_emprestimos }}</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Aluno</th><th>Matrícula</th><th>Livro</th><th>Exemplar</th><th>Retirada</th><th>Prevista</th><th>Efetiva</th><th>Situação</th></tr></thead>
+        <tbody>{% for linha in linhas_emprestimos %}{% with emprestimo=linha.emprestimo %}<tr>
+          <td><span class="student">{{ emprestimo.solicitacao.aluno.nome }}</span></td><td>{{ emprestimo.solicitacao.aluno.matricula }}</td><td>{{ emprestimo.exemplar.livro.titulo }}</td><td><span class="sub">{{ emprestimo.exemplar.qr_id }}</span></td><td>{{ emprestimo.retirado_em|date:'d/m/Y H:i' }}</td><td>{{ emprestimo.previsto_devolucao_em|date:'d/m/Y' }}</td><td>{% if emprestimo.devolvido_em %}{{ emprestimo.devolvido_em|date:'d/m/Y H:i' }}{% else %}—{% endif %}</td><td><span class="pill {{ linha.situacao.css }}">{{ linha.situacao.label }}</span></td>
+        </tr>{% endwith %}{% empty %}<tr><td class="empty-row" colspan="8">{% if form_erro %}Corrija os filtros para consultar os empréstimos.{% else %}Nenhum empréstimo corresponde aos filtros selecionados.{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if page_obj.paginator.num_pages > 1 %}<nav class="report-pagination" aria-label="Paginação do histórico"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a class="detail-btn" href="?{{ query_string.urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a class="detail-btn" href="?{{ query_string.urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</div></nav>{% endif %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

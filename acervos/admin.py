@@ -21,3 +21,13 @@ class ExemplarAdmin(admin.ModelAdmin):
     list_display = ('qr_id', 'livro', 'situacao')
     list_filter = ('situacao',)
     search_fields = ('qr_id', 'livro__titulo', 'livro__isbn')
+    readonly_fields = ('livro', 'qr_id', 'situacao')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitação #{{ solicitacao.pk }} | Empréstimos PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/emprestimos.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='emprestimos' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Empréstimos / Solicitações</div><h1>Solicitação #{{ solicitacao.pk }}</h1><div class="subtitle">Pedido realizado em {{ solicitacao.solicitado_em|date:'d/m/Y H:i' }}.</div></div>
+      <div class="top-actions"><a class="secondary" href="{% url 'emprestimos_lista' %}">Voltar à lista</a></div>
+    </header>
+
+    {% if messages %}<div class="messages">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+
+    <section class="stats detail-stats">
+      <article class="stat"><div class="stat-top">Situação da solicitação</div><div class="detail-status"><span class="status-tag request-{{ solicitacao.status }}">{{ solicitacao.get_status_display }}</span></div></article>
+      <article class="stat"><div class="stat-top">Aluno</div><div class="detail-stat-text">{{ solicitacao.aluno.nome }}</div><div class="foot">Matrícula {{ solicitacao.aluno.matricula }}</div></article>
+      <article class="stat"><div class="stat-top">Livro</div><div class="detail-stat-text">{{ solicitacao.exemplar.livro.titulo }}</div><div class="foot">{{ solicitacao.exemplar.livro.autor }}</div></article>
+      <article class="stat"><div class="stat-top">Exemplar</div><code class="qr-id">{{ solicitacao.exemplar.qr_id }}</code><div class="foot">{{ solicitacao.exemplar.get_situacao_display }}</div></article>
+    </section>
+
+    <section class="panel request-detail-panel">
+      <div class="panel-head"><div><h2>Dados da solicitação</h2><p>Informações do aluno, do exemplar e da decisão administrativa.</p></div></div>
+      <dl class="request-data">
+        <div><dt>E-mail institucional</dt><dd>{{ solicitacao.aluno.email_institucional }}</dd></div>
+        <div><dt>Data do pedido</dt><dd>{{ solicitacao.solicitado_em|date:'d/m/Y H:i' }}</dd></div>
+        <div><dt>Decidida em</dt><dd>{% if solicitacao.decidido_em %}{{ solicitacao.decidido_em|date:'d/m/Y H:i' }}{% else %}—{% endif %}</dd></div>
+        <div><dt>Responsável pela decisão</dt><dd>{% if solicitacao.decidido_por %}{{ solicitacao.decidido_por.get_full_name|default:solicitacao.decidido_por.username }}{% else %}—{% endif %}</dd></div>
+        <div class="request-data-wide"><dt>Observação da decisão</dt><dd>{{ solicitacao.observacao_decisao|default:'—'|linebreaksbr }}</dd></div>
+      </dl>
+    </section>
+
+    {% if solicitacao.status == 'pendente' %}
+    <section class="panel decision-panel">
+      <div class="panel-head"><div><h2>Analisar solicitação</h2><p>A aprovação reserva a unidade; o empréstimo só começa após registrar a retirada física.</p></div></div>
+      <div class="decision-actions">
+        <form method="post" action="{% url 'solicitacao_decidir' solicitacao.pk %}" class="decision-form">
+          {% csrf_token %}<input type="hidden" name="decisao" value="aprovar">
+          <label for="observacao-aprovar">Observação (opcional)</label><textarea id="observacao-aprovar" name="observacao" rows="3" placeholder="Observação para o aluno"></textarea>
+          <button class="primary" type="submit">Aprovar e reservar exemplar</button>
+        </form>
+        <form method="post" action="{% url 'solicitacao_decidir' solicitacao.pk %}" class="decision-form refusal-form">
+          {% csrf_token %}<input type="hidden" name="decisao" value="recusar">
+          <label for="observacao-recusar">Observação da recusa (opcional)</label><textarea id="observacao-recusar" name="observacao" rows="3" placeholder="Informe o motivo da recusa"></textarea>
+          <button class="danger-button" type="submit">Recusar solicitação</button>
+        </form>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if solicitacao.status == 'aprovada' and not emprestimo %}
+    <section class="panel withdrawal-panel">
+      <div class="panel-head"><div><h2>Confirmar retirada física</h2><p>Ao confirmar, será criado um empréstimo ativo e o exemplar passará para emprestado.</p></div></div>
+      <form method="post" action="{% url 'retirada_confirmar' solicitacao.pk %}" class="withdrawal-form">
+        {% csrf_token %}
+        {% if retirada_form.non_field_errors %}<div class="form-errors">{{ retirada_form.non_field_errors }}</div>{% endif %}
+        <div class="form-field {% if retirada_form.previsto_devolucao_em.errors %}has-error{% endif %}">
+          {{ retirada_form.previsto_devolucao_em.label_tag }}{{ retirada_form.previsto_devolucao_em }}
+          {% for error in retirada_form.previsto_devolucao_em.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <p class="form-note">A data e hora da retirada serão registradas no momento da confirmação, junto com sua conta administrativa.</p>
+        <button class="primary" type="submit">Confirmar retirada</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if emprestimo %}
+    <section class="panel loan-confirmation-panel">
+      <div class="panel-head"><div><h2>Empréstimo efetivado</h2><p>A retirada física foi registrada; a devolução física será tratada na próxima etapa.</p></div></div>
+      <dl class="request-data">
+        <div><dt>Retirado em</dt><dd>{{ emprestimo.retirado_em|date:'d/m/Y H:i' }}</dd></div>
+        <div><dt>Registrado por</dt><dd>{% if emprestimo.retirado_por %}{{ emprestimo.retirado_por.get_full_name|default:emprestimo.retirado_por.username }}{% else %}Registro anterior sem responsável informado{% endif %}</dd></div>
+        <div><dt>Devolução prevista</dt><dd>{{ emprestimo.previsto_devolucao_em|date:'d/m/Y' }}</dd></div>
+        <div><dt>Situação</dt><dd>{% if emprestimo.devolvido_em %}Devolvido{% elif emprestimo.esta_em_atraso %}Em atraso{% else %}Em andamento{% endif %}</dd></div>
+      </dl>
+    </section>
+    {% endif %}
+  </main>
+</div>
+</body>
+</html>

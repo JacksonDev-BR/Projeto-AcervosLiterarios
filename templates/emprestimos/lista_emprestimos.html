@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empréstimos | PNLD</title>
+  <link rel="stylesheet" href="{% static 'tarefas/css/dasshboard.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/acervo.css' %}">
+  <link rel="stylesheet" href="{% static 'tarefas/css/emprestimos.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% include 'tarefas/partials/sidebar.html' with active_page='emprestimos' %}
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Sistema PNLD · IFRN</div><h1>Empréstimos</h1><div class="subtitle">Gerencie as solicitações dos alunos e confirme as retiradas físicas.</div></div>
+      <div class="top-actions"><a class="primary" href="{% url 'emprestimos_lista' %}?solicitacao=pendente#solicitacoes">Ver solicitações pendentes</a></div>
+    </header>
+
+    <section class="stats" aria-label="Indicadores de empréstimos">
+      <article class="stat"><div class="stat-top">Solicitações pendentes <span class="stat-icon">◷</span></div><div class="number">{{ total_pendentes }}</div><div class="foot">Aguardando decisão administrativa</div></article>
+      <article class="stat"><div class="stat-top">Aguardando retirada <span class="stat-icon">▤</span></div><div class="number">{{ aguardando_retirada }}</div><div class="foot">Aprovados e ainda reservados</div></article>
+      <article class="stat"><div class="stat-top">Empréstimos ativos <span class="stat-icon">⇄</span></div><div class="number">{{ total_ativos }}</div><div class="foot">Retiradas ainda não devolvidas</div></article>
+      <article class="stat"><div class="stat-top">Em atraso <span class="stat-icon">!</span></div><div class="number">{{ total_atrasados }}</div><div class="foot">Prazo vencido e sem devolução</div></article>
+    </section>
+
+    {% if messages %}<div class="messages">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+
+    <section class="panel management-panel">
+      <div class="panel-head"><div><h2>Solicitações e empréstimos</h2><p>Pesquise por aluno, matrícula ou livro e refine os resultados.</p></div></div>
+      <form class="tools loan-filters" method="get">
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ termo }}" placeholder="Nome, matrícula ou título do livro..." autocomplete="off"></label>
+        <label class="visually-hidden" for="requestStatus">Situação da solicitação</label>
+        <select name="solicitacao" id="requestStatus"><option value="">Todas as solicitações</option>{% for value, label in status_solicitacao_choices %}<option value="{{ value }}" {% if status_solicitacao_selecionado == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="loanStatus">Situação do empréstimo</label>
+        <select name="emprestimo" id="loanStatus"><option value="">Todas as situações de empréstimo</option><option value="andamento" {% if status_emprestimo_selecionado == 'andamento' %}selected{% endif %}>Em andamento</option><option value="proximo" {% if status_emprestimo_selecionado == 'proximo' %}selected{% endif %}>Próximo do vencimento</option><option value="atrasado" {% if status_emprestimo_selecionado == 'atrasado' %}selected{% endif %}>Em atraso</option><option value="devolvido" {% if status_emprestimo_selecionado == 'devolvido' %}selected{% endif %}>Devolvido</option></select>
+        <button class="secondary" type="submit">Filtrar</button>
+        {% if termo or status_solicitacao_selecionado or status_emprestimo_selecionado %}<a class="clear-filters" href="{% url 'emprestimos_lista' %}">Limpar filtros</a>{% endif %}
+      </form>
+    </section>
+
+    <section class="panel loan-section" id="solicitacoes">
+      <div class="panel-head"><div><h2>Solicitações</h2><p>Pedidos aguardando decisão ou já analisados.</p></div><span class="section-count">{{ solicitacoes|length }}</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Aluno</th><th>Matrícula</th><th>Livro / exemplar</th><th>Solicitada em</th><th>Situação</th><th>Ação</th></tr></thead>
+        <tbody>
+        {% for solicitacao in solicitacoes %}
+          <tr>
+            <td><span class="student">{{ solicitacao.aluno.nome }}</span></td>
+            <td>{{ solicitacao.aluno.matricula }}</td>
+            <td><span class="student">{{ solicitacao.exemplar.livro.titulo }}</span><span class="sub">QR {{ solicitacao.exemplar.qr_id }}</span></td>
+            <td>{{ solicitacao.solicitado_em|date:'d/m/Y H:i' }}</td>
+            <td><span class="status-tag request-{{ solicitacao.status }}">{{ solicitacao.get_status_display }}</span></td>
+            <td><a class="detail-btn" href="{% url 'solicitacao_detalhe' solicitacao.pk %}">{% if solicitacao.status == 'pendente' %}Analisar{% else %}Detalhes{% endif %}</a></td>
+          </tr>
+        {% empty %}<tr><td class="empty-row" colspan="6">{% if termo or status_solicitacao_selecionado %}Nenhuma solicitação corresponde aos filtros.{% else %}Ainda não há solicitações cadastradas.{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel loan-section">
+      <div class="panel-head"><div><h2>Empréstimos registrados</h2><p>Retiradas físicas efetivadas, incluindo o histórico de devoluções.</p></div><span class="section-count">{{ linhas_emprestimos|length }}</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Aluno</th><th>Matrícula</th><th>Livro / exemplar</th><th>Retirada</th><th>Devolução prevista</th><th>Situação</th><th>Ação</th></tr></thead>
+        <tbody>
+        {% for linha in linhas_emprestimos %}{% with emprestimo=linha.emprestimo %}
+          <tr>
+            <td><span class="student">{{ emprestimo.solicitacao.aluno.nome }}</span></td>
+            <td>{{ emprestimo.solicitacao.aluno.matricula }}</td>
+            <td><span class="student">{{ emprestimo.exemplar.livro.titulo }}</span><span class="sub">QR {{ emprestimo.exemplar.qr_id }}</span></td>
+            <td>{{ emprestimo.retirado_em|date:'d/m/Y H:i' }}</td>
+            <td>{{ emprestimo.previsto_devolucao_em|date:'d/m/Y' }}</td>
+            <td><span class="pill {{ linha.situacao.css }}">{{ linha.situacao.label }}</span></td>
+            <td><a class="detail-btn" href="{% url 'solicitacao_detalhe' emprestimo.solicitacao_id %}">Detalhes</a></td>
+          </tr>
+        {% endwith %}{% empty %}<tr><td class="empty-row" colspan="7">{% if termo or status_emprestimo_selecionado %}Nenhum empréstimo corresponde aos filtros.{% else %}Ainda não há retiradas físicas registradas.{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
